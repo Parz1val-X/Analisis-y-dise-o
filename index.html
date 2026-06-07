@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sistema de Gestión Gimnasio Chukuta | UMSA 2026</title>
+<meta name="description" content="Análisis y Diseño del Sistema de Gestión y Control del Gimnasio Chukuta - UMSA Carrera de Informática 2026"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #f3efe6;
+    --bg2: #ece4d7;
+    --card: #fffcf7;
+    --card-border: #d4c5b0;
+    --accent: #5c2e16;
+    --accent-hover: #3d1c0a;
+    --accent2: #2d5016;
+    --accent2-hover: #1a3009;
+    --accent3: #9a3412;
+    --text: #1c1917;
+    --text-muted: #78706a;
+    --nav-h: 72px;
+    --border-radius: 12px;
+    --shadow: 0 1px 3px 0 rgba(0,0,0,0.06), 0 1px 2px -1px rgba(0,0,0,0.06);
+    --shadow-md: 0 6px 12px -4px rgba(0,0,0,0.06), 0 2px 4px -2px rgba(0,0,0,0.04);
+    --shadow-lg: 0 12px 24px -8px rgba(0,0,0,0.08), 0 4px 8px -4px rgba(0,0,0,0.04);
+    --shadow-xl: 0 20px 40px -12px rgba(0,0,0,0.10);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #cbc3b8; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #a89f94; }
+
+  /* ── NAVBAR ── */
+  nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);background:rgba(243,239,230,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--card-border);z-index:1000;display:flex;align-items:center;padding:0 2.5rem;gap:2rem;box-shadow:0 2px 6px 0 rgba(0,0,0,0.04);transition:box-shadow 0.3s;}
+  .nav-logo{display:flex;align-items:center;gap:.7rem;font-weight:800;font-size:1.3rem;text-decoration:none;color:var(--text);white-space:nowrap;font-family:'Outfit',sans-serif;letter-spacing:-0.02em;transition:opacity 0.2s;}
+  .nav-logo:hover{opacity:0.85;}
+  .nav-logo svg{flex-shrink:0;filter:drop-shadow(0 1px 2px rgba(92,46,22,0.15));}
+  .nav-logo span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .nav-links{display:flex;align-items:center;gap:.3rem;list-style:none;margin-left:auto;}
+  .nav-links li{position:relative;}
+  .nav-links a,.nav-links button{background:none;border:none;color:var(--text-muted);font-size:.9rem;font-weight:500;font-family:'Inter',sans-serif;padding:.55rem 1rem;border-radius:8px;cursor:pointer;text-decoration:none;display:flex;align-items:center;gap:.35rem;transition:all .2s ease;white-space:nowrap;position:relative;}
+  .nav-links a::after,.nav-links button::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%) scaleX(0);width:60%;height:2px;background:var(--accent);border-radius:2px;transition:transform .2s ease;}
+  .nav-links a:hover::after,.nav-links button:hover::after,.nav-links a.active::after{transform:translateX(-50%) scaleX(1);}
+  .nav-links a:hover,.nav-links button:hover{color:var(--text);background:#ece4d7;}
+  .nav-links a.active,.nav-links button.active{color:var(--accent);font-weight:600;}
+  .dropdown-menu{display:none;position:absolute;top:calc(100% + 8px);left:0;background:#fffcf7;border:1px solid var(--card-border);border-radius:12px;padding:.5rem;min-width:240px;box-shadow:var(--shadow-xl);backdrop-filter:none;border-top:2px solid var(--accent);}
+  .dropdown-menu a{display:block;padding:.55rem .85rem;border-radius:6px;color:var(--text-muted);font-size:.85rem;text-decoration:none;transition:all .15s ease;}
+  .dropdown-menu a:hover{color:var(--text);background:#ece4d7;font-weight:500;padding-left:1.1rem;}
+  .nav-links li:hover .dropdown-menu{display:block;animation:fadeIn 0.15s ease-out;}
+  @media (max-width: 900px) {
+    .nav-links li:hover .dropdown-menu { display: none; }
+  }
+  .chevron{transition:transform .25s;}
+  .nav-links li:hover .chevron{transform:rotate(180deg);}
+
+  /* ── SECTIONS ── */
+  section{display:none;min-height:calc(100vh - var(--nav-h));padding:calc(var(--nav-h) + 4rem) 2rem 5rem;}
+  section.active{display:block;animation:fadeIn 0.4s ease-out;}
+  .container{max-width:1120px;margin:0 auto;}
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── HERO ── */
+  .hero{text-align:center;padding:3.5rem 0 2.5rem;}
+  .hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:#ece4d7;border:1px solid #d4c5b0;color:#5c2e16;border-radius:999px;padding:.45rem 1.2rem;font-size:.8rem;font-weight:600;margin-bottom:1.5rem;letter-spacing:0.02em;box-shadow:0 1px 2px rgba(0,0,0,0.03);}
+  .hero h1{font-size:clamp(2.2rem,5vw,3.2rem);font-weight:800;line-height:1.1;margin-bottom:1rem;font-family:'Outfit',sans-serif;color:var(--text);letter-spacing:-0.03em;}
+  .hero h1 em{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-style:normal;}
+  .hero p{font-size:1.1rem;color:var(--text-muted);max-width:640px;margin:0 auto 2.5rem;line-height:1.7;}
+  .stats{display:flex;justify-content:center;gap:1.5rem;flex-wrap:wrap;margin-bottom:3rem;}
+  .stat{background:var(--card);border:1px solid var(--card-border);border-radius:var(--border-radius);padding:1.5rem 2.5rem;text-align:center;box-shadow:var(--shadow);min-width:180px;transition:transform .25s, box-shadow .25s;}
+  .stat:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);}
+  .stat-n{font-size:2.4rem;font-weight:800;font-family:'Outfit',sans-serif;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-0.02em;}
+  .stat-l{font-size:.75rem;color:var(--text-muted);margin-top:.3rem;text-transform:uppercase;letter-spacing:.06em;font-weight:600;}
+
+  /* ── CARDS ── */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1.5rem;margin-bottom:3rem;}
+  .card{background:var(--card);border:1px solid var(--card-border);border-radius:var(--border-radius);padding:2rem;transition:transform .3s,border-color .3s,box-shadow .3s;box-shadow:var(--shadow);}
+  .card:hover{transform:translateY(-4px);border-color:#c4b49e;box-shadow:var(--shadow-lg);}
+  .card-icon{width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:1.2rem;font-size:1.4rem;transition:transform .3s;}
+  .card:hover .card-icon{transform:scale(1.08);}
+  .ic-v{background:linear-gradient(135deg,#fef3c7,#fde68a);color:#b45309;}
+  .ic-g{background:linear-gradient(135deg,#f0fdf4,#bbf7d0);color:var(--accent2);}
+  .ic-o{background:linear-gradient(135deg,#fef2f2,#fecaca);color:var(--accent3);}
+  .card h3{font-size:1.15rem;font-weight:700;margin-bottom:.5rem;font-family:'Outfit',sans-serif;color:var(--text);}
+  .card p{font-size:.875rem;color:var(--text-muted);line-height:1.65;}
+
+  /* ── TEAM ── */
+  .team{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1.5rem;}
+  .member{background:var(--card);border:1px solid var(--card-border);border-radius:var(--border-radius);padding:1.5rem 1.25rem;text-align:center;transition:transform .3s, border-color .3s, box-shadow .3s;box-shadow:var(--shadow);}
+  .member:hover{transform:translateY(-4px);border-color:#c4b49e;box-shadow:var(--shadow-md);}
+  .avatar{width:60px;height:60px;border-radius:50%;margin:0 auto 1.1rem;display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:700;color:var(--card);background:linear-gradient(135deg,var(--accent),var(--accent2));font-family:'Outfit',sans-serif;box-shadow:0 4px 8px rgba(92,46,22,0.15);transition:transform .3s;border:2px solid rgba(255,255,255,0.3);}
+  .member:hover .avatar{transform:scale(1.06);}
+  .member h4{font-size:.9rem;font-weight:700;margin-bottom:.25rem;font-family:'Outfit',sans-serif;color:var(--text);}
+  .member span{font-size:.78rem;color:var(--text-muted);font-weight:500;}
+
+  /* ── SECTION TITLES ── */
+  .sec-title{font-size:2.2rem;font-weight:800;margin-bottom:.5rem;font-family:'Outfit',sans-serif;color:var(--text);letter-spacing:-0.02em;position:relative;display:inline-block;}
+  .sec-title::after{content:'';display:block;width:60px;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:4px;margin-top:6px;}
+  .sec-title span{color:var(--accent);}
+  .sec-sub{color:var(--text-muted);font-size:1rem;margin-bottom:2rem;font-weight:400;margin-top:0.5rem;}
+  .divider{height:1px;background:linear-gradient(90deg,transparent,var(--card-border),transparent);margin:3rem 0;}
+
+  /* ── MARCO TEÓRICO SIDEBAR ── */
+  .mt-layout{display:grid;grid-template-columns:250px 1fr;gap:2rem;align-items:start;}
+  .mt-sidebar{position:sticky;top:calc(var(--nav-h) + 2rem);}
+  .mt-sidebar ul{list-style:none;background:var(--card);border:1px solid var(--card-border);border-radius:var(--border-radius);padding:.6rem;box-shadow:var(--shadow);}
+  .mt-sidebar li a{display:block;padding:.65rem 1rem;border-radius:8px;color:var(--text-muted);font-size:.9rem;font-weight:500;text-decoration:none;transition:all .2s ease;border-left:3px solid transparent;}
+  .mt-sidebar li a:hover{color:var(--text);background:#ece4d7;border-left-color:var(--accent2);}
+  .mt-sidebar li a.active{color:#ffffff;background:linear-gradient(135deg,var(--accent),var(--accent-hover));border-left-color:var(--accent);}
+  .mt-content{background:var(--card);border:1px solid var(--card-border);border-radius:var(--border-radius);padding:2.5rem;box-shadow:var(--shadow);}
+  .mt-content>div{display:none;}
+  .mt-content>div.active{display:block;animation:fadeIn 0.3s ease-out;}
+
+  /* ── PROBLEM BOX ── */
+  .problem-box{background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:1.5rem;margin:1.5rem 0;border-left:4px solid #ef4444;}
+  .problem-box h4{color:#991b1b;font-size:.95rem;font-weight:700;margin-bottom:.75rem;font-family:'Outfit',sans-serif;display:flex;align-items:center;gap:0.4rem;}
+  .problem-list{list-style:none;}
+  .problem-list li{padding:.45rem 0;font-size:.9rem;color:#57534e;display:flex;gap:.6rem;align-items:flex-start;line-height:1.6;}
+  .problem-list li::before{content:'•';color:#ef4444;flex-shrink:0;margin-top:.1rem;font-size:1.1rem;font-weight:bold;}
+
+  /* ── QUESTION BOX ── */
+  .q-box{background:#f0fdf4;border-left:4px solid #16a34a;border-top:1px solid #bbf7d0;border-bottom:1px solid #bbf7d0;border-right:1px solid #bbf7d0;border-radius:0 12px 12px 0;padding:1.5rem;margin:1.5rem 0;font-style:italic;color:#166534;font-size:1.05rem;line-height:1.7;}
+  .q-box strong{color:#15803d;font-style:normal;}
+
+  /* ── SPRINT CARDS ── */
+  .sprint-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.25rem;margin:1.5rem 0;}
+  .sprint-card{border-radius:12px;padding:1.5rem;border:1px solid var(--card-border);box-shadow:var(--shadow);background:var(--card);transition:transform .3s, box-shadow .3s;}
+  .sprint-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);}
+  .sprint-card h4{font-size:.9rem;font-weight:700;margin-bottom:.5rem;font-family:'Outfit',sans-serif;color:var(--text);}
+  .sprint-card p{font-size:.8rem;color:var(--text-muted);line-height:1.55;}
+  .s1{border-left:4px solid var(--accent);}
+  .s2{border-left:4px solid var(--accent2);}
+  .s3{border-left:4px solid #d97706;}
+  .s4{border-left:4px solid #be123c;}
+
+  /* ── TABLES ── */
+  .tbl-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--card-border);margin:1.5rem 0;box-shadow:var(--shadow);}
+  table{width:100%;border-collapse:collapse;background:var(--card);}
+  th{background:#ece4d7;color:#5c2e16;font-size:.85rem;font-weight:600;padding:.85rem 1.1rem;text-align:left;white-space:nowrap;font-family:'Outfit',sans-serif;border-bottom:1px solid var(--card-border);}
+  td{padding:.8rem 1.1rem;font-size:.87rem;color:#57534e;border-top:1px solid var(--card-border);line-height:1.5;}
+  tr:hover td{background:#f3efe6;}
+  .badge{display:inline-block;padding:.25rem .65rem;border-radius:6px;font-size:.72rem;font-weight:600;font-family:'Outfit',sans-serif;}
+  .badge-v{background:#fef3c7;color:#92400e;border:1px solid #fde68a;}
+  .badge-g{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;}
+  .badge-o{background:#fffbeb;color:#92400e;border:1px solid #fde68a;}
+  .badge-r{background:#fef2f2;color:#991b1b;border:1px solid #fecaca;}
+
+  /* ── ACCORDION ── */
+  .accordion{border:1px solid var(--card-border);border-radius:12px;overflow:hidden;margin:1.5rem 0;box-shadow:var(--shadow);}
+  .acc-item{border-bottom:1px solid var(--card-border);}
+  .acc-item:last-child{border-bottom:none;}
+  .acc-btn{width:100%;background:var(--card);border:none;color:var(--text);font-family:'Outfit',sans-serif;font-size:.95rem;font-weight:600;padding:1.2rem 1.5rem;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:background .25s, color .25s;}
+  .acc-btn:hover{background:#f3efe6;}
+  .acc-btn.open{background:linear-gradient(135deg,#f3efe6,#ece4d7);color:var(--accent);border-bottom:1px solid var(--card-border);}
+  .acc-icon{transition:transform .3s;font-size:1.2rem;font-weight:700;color:var(--text-muted);}
+  .acc-btn.open .acc-icon{transform:rotate(45deg);color:var(--accent);}
+  .acc-body{display:none;padding:1.5rem;background:#faf7f2;font-size:.9rem;color:var(--text-muted);line-height:1.7;}
+  .acc-body.open{display:block;animation:fadeIn 0.2s ease-out;}
+  .sub-list{list-style:none;}
+  .sub-list li{padding:.45rem 0;display:flex;gap:.7rem;align-items:flex-start;color:#57534e;}
+  .sub-list li::before{content:'▸';color:var(--accent2);flex-shrink:0;font-size:1rem;font-weight:bold;}
+
+  /* ── GANTT ── */
+  .gantt{display:grid;grid-template-columns:1fr repeat(4,65px);gap:0;border-radius:12px;overflow:hidden;border:1px solid var(--card-border);margin:1.5rem 0;font-size:.8rem;}
+  .gantt-cell{padding:.75rem .9rem;border-bottom:1px solid var(--card-border);border-right:1px solid var(--card-border);display:flex;align-items:center;}
+  .gantt-cell:last-child{border-right:none;}
+  .gantt-hdr{background:#ece4d7;font-weight:600;color:#5c2e16;font-family:'Outfit',sans-serif;}
+  .gantt-row:nth-child(even) .gantt-cell{background:#faf7f2;}
+  .gantt-mark{display:flex;justify-content:center;}
+  .gm{width:28px;height:14px;border-radius:4px;background:linear-gradient(135deg,var(--accent),var(--accent2));}
+
+  /* ── DIAGRAMS & IMAGES ── */
+  .diagram-box{background:var(--bg2);border:1px solid var(--card-border);border-radius:var(--border-radius);padding:2.5rem;margin:2rem 0;text-align:center;box-shadow:var(--shadow);}
+  .diagram-title{font-size:.85rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:1.2rem;font-weight:600;font-family:'Outfit',sans-serif;}
+  .diagram-img{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:8px;background:#ffffff;padding:1.2rem;box-shadow:0 1px 3px rgba(0,0,0,0.04);border:1px solid var(--card-border);cursor:zoom-in;transition:transform .3s, box-shadow .3s;}
+  .diagram-img:hover{transform:scale(1.015);box-shadow:0 12px 28px -8px rgba(0,0,0,0.07);}
+  .sub-diagram{margin:1.5rem 0 0.5rem 0;padding:1.2rem;background:#ece4d7;border:1px solid var(--card-border);border-radius:8px;}
+  .sub-diagram .diagram-img{padding:.6rem;border-radius:4px;}
+
+  /* ── CLASS CARDS ── */
+  .class-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.5rem;margin:1.5rem 0;}
+  .class-card{background:var(--card);border:1px solid var(--card-border);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);transition:transform .3s, box-shadow .3s;}
+  .class-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);}
+  .class-hdr{padding:.9rem 1.2rem;font-weight:700;font-size:.95rem;border-bottom:1px solid var(--card-border);font-family:'Outfit',sans-serif;background:linear-gradient(135deg,#ece4d7,#e3d9c9);color:var(--accent);}
+  .class-section{padding:.75rem 1.2rem;border-bottom:1px solid var(--card-border);}
+  .class-section:last-child{border-bottom:none;}
+  .class-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--accent2);margin-bottom:.35rem;font-weight:600;}
+  .class-item{font-size:.8rem;padding:.25rem 0;color:#57534e;display:flex;gap:.5rem;align-items:center;}
+  .class-item::before{content:'';width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+  .attr::before{background:var(--accent2);}
+  .meth::before{background:var(--accent);}
+
+  /* ── CU BOX ── */
+  .cu-box{background:#ece4d7;border:1px solid var(--card-border);border-radius:12px;padding:1.5rem;margin:1rem 0;}
+  .cu-box h4{font-size:1rem;font-weight:700;color:var(--accent);margin-bottom:1rem;font-family:'Outfit',sans-serif;}
+  .cu-row{display:grid;grid-template-columns:130px 1fr;gap:.5rem .75rem;margin-bottom:.5rem;font-size:.875rem;}
+  .cu-row .lbl{color:#57534e;font-weight:600;font-family:'Outfit',sans-serif;}
+  .cu-step{display:flex;gap:.75rem;padding:.5rem 0;font-size:.85rem;border-bottom:1px solid var(--card-border);line-height:1.6;}
+  .cu-step:last-child{border-bottom:none;}
+  .step-n{min-width:24px;height:24px;border-radius:50%;background:#d4c5b0;color:var(--accent);font-size:.78rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .step-actor{color:var(--accent2);font-weight:600;}
+  .step-sys{color:#57534e;}
+
+  /* ── INFO BOX ── */
+  .info{background:#fef3c7;border-left:4px solid #b45309;border-top:1px solid #fde68a;border-bottom:1px solid #fde68a;border-right:1px solid #fde68a;border-radius:0 12px 12px 0;padding:1.1rem 1.5rem;font-size:.9rem;color:#92400e;margin:1.5rem 0;line-height:1.6;}
+  .info strong{color:#78350f;font-weight:600;}
+
+  /* ── CONTACT ── */
+  .contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1.5rem;margin:1.5rem 0;}
+  .contact-card{background:var(--card);border:1px solid var(--card-border);border-radius:var(--border-radius);padding:1.75rem;text-align:center;box-shadow:var(--shadow);transition:transform .3s, border-color .3s, box-shadow .3s;}
+  .contact-card:hover{transform:translateY(-4px);border-color:#c4b49e;box-shadow:var(--shadow-md);}
+  .c-avatar{width:60px;height:60px;border-radius:50%;margin:0 auto 1.1rem;display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:700;color:var(--card);background:linear-gradient(135deg,var(--accent),var(--accent2));font-family:'Outfit',sans-serif;box-shadow:0 4px 8px rgba(92,46,22,0.15);transition:transform .3s;border:2px solid rgba(255,255,255,0.3);}
+  .contact-card:hover .c-avatar{transform:scale(1.06);}
+  .contact-card h4{font-size:.95rem;font-weight:700;margin-bottom:.25rem;font-family:'Outfit',sans-serif;color:var(--text);}
+  .contact-card p{font-size:.8rem;color:var(--text-muted);font-weight:500;}
+  .tutor-box{background:linear-gradient(135deg,#ece4d7,#faf7f2);border:1px solid var(--card-border);border-radius:var(--border-radius);padding:2.5rem;text-align:center;margin-top:2rem;box-shadow:var(--shadow);}
+  .tutor-box h3{font-size:1.25rem;font-weight:800;margin-bottom:.35rem;font-family:'Outfit',sans-serif;color:var(--accent);}
+  .tutor-box p{font-size:.9rem;color:var(--text-muted);line-height:1.6;}
+
+  /* ── VIDEO SECTION ── */
+  .video-container{max-width:800px;margin:2rem auto 0;background:var(--card);border:1px solid var(--card-border);border-radius:var(--border-radius);overflow:hidden;box-shadow:var(--shadow);transition:box-shadow .3s;}
+  .video-container:hover{box-shadow:var(--shadow-md);}
+  .video-wrapper{position:relative;padding-bottom:56.25%;height:0;background:#000;}
+  .video-wrapper iframe,.video-wrapper video{position:absolute;top:0;left:0;width:100%;height:100%;border:none;outline:none;}
+  .video-info{padding:1.75rem 2rem;background:#ece4d7;border-top:1px solid var(--card-border);}
+  .video-info h4{font-size:1.15rem;font-weight:700;margin-bottom:0.6rem;font-family:'Outfit',sans-serif;color:var(--text);}
+  .video-info p{color:var(--text-muted);font-size:0.9rem;line-height:1.6;}
+
+  /* ── LIGHTBOX MODAL ── */
+  .lightbox{display:none;position:fixed;z-index:2000;padding-top:40px;left:0;top:0;width:100%;height:100%;overflow:auto;background-color:rgba(28,25,23,0.93);backdrop-filter:blur(10px);cursor:zoom-out;}
+  .lightbox-content{margin:auto;display:block;max-width:90%;max-height:85vh;object-fit:contain;background:#ffffff;padding:.5rem;border-radius:12px;box-shadow:0 30px 60px -15px rgba(0,0,0,0.5);animation:zoomIn 0.25s cubic-bezier(0.16,1,0.3,1);}
+  @keyframes zoomIn{from{transform:scale(0.95);opacity:0}to{transform:scale(1);opacity:1}}
+  .lightbox-close{position:absolute;top:20px;right:35px;color:#f3f4f6;font-size:42px;font-weight:bold;cursor:pointer;transition:color 0.25s, transform 0.25s;}
+  .lightbox-close:hover{color:var(--accent2);transform:rotate(90deg);}
+  #lightbox-caption{margin:auto;display:block;width:80%;max-width:700px;text-align:center;color:#a8a29e;padding:15px 0;font-family:'Outfit',sans-serif;font-size:1rem;font-weight:500;}
+
+  /* ══════════════════════════════════════════
+     HAMBURGER BUTTON
+  ══════════════════════════════════════════ */
+  .nav-hamburger {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 40px;
+    height: 40px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    margin-left: auto;
+    padding: 4px;
+    border-radius: 8px;
+    transition: background .2s;
+    flex-shrink: 0;
+    z-index: 1100;
+    position: relative;
+  }
+  .nav-hamburger:hover { background: #ece4d7; }
+  .nav-hamburger span {
+    display: block;
+    height: 2px;
+    background: var(--text);
+    border-radius: 2px;
+    transition: transform .3s ease, opacity .3s ease, width .3s ease;
+    transform-origin: center;
+  }
+  .nav-hamburger span:nth-child(1) { width: 22px; }
+  .nav-hamburger span:nth-child(2) { width: 16px; }
+  .nav-hamburger span:nth-child(3) { width: 22px; }
+  .nav-hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); width: 22px; }
+  .nav-hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+  .nav-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); width: 22px; }
+
+  /* ══════════════════════════════════════════
+     MOBILE MENU OVERLAY
+  ══════════════════════════════════════════ */
+  .nav-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(28,25,23,0.35);
+    z-index: 999;
+    opacity: 0;
+    transition: opacity .3s;
+    backdrop-filter: blur(4px);
+  }
+  .nav-overlay.active { display: block; opacity: 1; }
+
+  /* ══════════════════════════════════════════
+     RESPONSIVE — TABLET (≤900px)
+  ══════════════════════════════════════════ */
+  @media (max-width: 900px) {
+    nav { padding: 0 1.25rem; gap: 0; }
+
+    .nav-hamburger { display: flex; }
+
+    .nav-links {
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      right: -320px;
+      width: min(320px, 85vw);
+      height: 100dvh;
+      background: #fffcf7;
+      border-left: 1px solid var(--card-border);
+      padding: calc(var(--nav-h) + 1rem) 1rem 2rem;
+      gap: 0;
+      z-index: 1050;
+      overflow-y: auto;
+      transition: right .35s cubic-bezier(.4,0,.2,1);
+      box-shadow: -8px 0 30px -10px rgba(0,0,0,0.12);
+      margin-left: 0;
+    }
+    .nav-links.open { right: 0; }
+
+    .nav-links li { width: 100%; }
+
+    .nav-links a, .nav-links button {
+      width: 100%;
+      justify-content: flex-start;
+      padding: .85rem 1.1rem;
+      font-size: 1rem;
+      border-radius: 10px;
+      color: var(--text);
+    }
+    .nav-links a::after, .nav-links button::after { display: none; }
+    .nav-links a:hover, .nav-links button:hover { background: #ece4d7; }
+    .nav-links a.active, .nav-links button.active {
+      color: var(--accent);
+      background: #f3efe6;
+      font-weight: 700;
+    }
+
+    /* Dropdown becomes inline accordion on mobile */
+    .dropdown-menu {
+      display: block !important;
+      position: static;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 0 0 0 1rem;
+      min-width: 0;
+      box-shadow: none;
+      animation: none;
+      border-top: none;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height .3s ease;
+    }
+    .dropdown-menu.open-sub { max-height: 400px; }
+    .dropdown-menu a {
+      display: block;
+      padding: .6rem .85rem;
+      border-radius: 8px;
+      font-size: .9rem;
+      color: var(--text-muted);
+      border-left: 2px solid #d4c5b0;
+      margin-bottom: 2px;
+    }
+    .dropdown-menu a:hover { border-left-color: var(--accent); background: #ece4d7; }
+
+    /* Mobile dropdown toggle */
+    .nav-links li.has-dropdown > button {
+      justify-content: space-between;
+    }
+    .nav-links li.has-dropdown > button.sub-open .chevron { transform: rotate(180deg); }
+
+    /* Marco Teórico sidebar stacks */
+    .mt-layout { grid-template-columns: 1fr; gap: 1.25rem; }
+    .mt-sidebar { position: static; }
+
+    section { padding: calc(var(--nav-h) + 2rem) 1rem 4rem; }
+    .container { padding: 0; }
+
+    .stats { gap: 1rem; }
+    .stat { min-width: 140px; padding: 1.25rem 1.5rem; }
+    .stat-n { font-size: 2rem; }
+
+    .hero h1 { font-size: clamp(1.8rem, 6vw, 2.6rem); }
+    .hero p { font-size: 1rem; }
+
+    .gantt { grid-template-columns: 1fr repeat(4, 52px); font-size: .75rem; }
+    .gantt-cell { padding: .6rem .65rem; }
+
+    .cu-row { grid-template-columns: 110px 1fr; }
+  }
+
+  /* ══════════════════════════════════════════
+     RESPONSIVE — MOBILE (≤600px)
+  ══════════════════════════════════════════ */
+  @media (max-width: 600px) {
+    :root { --nav-h: 60px; }
+    nav { padding: 0 1rem; }
+    .nav-logo { font-size: 1.1rem; }
+    .nav-logo svg { width: 24px; height: 24px; }
+
+    section { padding: calc(var(--nav-h) + 1.5rem) .85rem 3rem; }
+
+    .hero { padding: 2rem 0 1.5rem; }
+    .hero h1 { font-size: clamp(1.5rem, 7vw, 2.2rem); line-height: 1.2; }
+    .hero p { font-size: .92rem; margin-bottom: 1.75rem; }
+    .hero-badge { font-size: .75rem; padding: .38rem 1rem; }
+
+    .stats { gap: .75rem; flex-direction: row; flex-wrap: wrap; }
+    .stat { min-width: calc(50% - .4rem); flex: 1 1 calc(50% - .4rem); padding: 1rem 1.25rem; }
+    .stat-n { font-size: 1.8rem; }
+    .stat-l { font-size: .68rem; }
+
+    .sec-title { font-size: 1.7rem; }
+    .sec-sub { font-size: .875rem; }
+
+    .cards { grid-template-columns: 1fr; gap: 1rem; }
+    .card { padding: 1.5rem; }
+
+    .team { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    .member { padding: 1.25rem 1rem; }
+    .avatar { width: 52px; height: 52px; font-size: 1rem; }
+    .member h4 { font-size: .82rem; }
+
+    .contact-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    .contact-card { padding: 1.25rem 1rem; }
+    .c-avatar { width: 52px; height: 52px; font-size: 1rem; }
+    .contact-card h4 { font-size: .82rem; }
+
+    .class-grid { grid-template-columns: 1fr; gap: 1rem; }
+    .sprint-grid { grid-template-columns: 1fr; gap: 1rem; }
+
+    .gantt {
+      grid-template-columns: 1fr repeat(4, 38px);
+      font-size: .68rem;
+    }
+    .gantt-cell { padding: .55rem .45rem; }
+    .gm { width: 20px; height: 12px; }
+
+    .mt-sidebar ul { padding: .4rem; }
+    .mt-sidebar li a { font-size: .82rem; padding: .55rem .75rem; }
+    .mt-content { padding: 1.5rem; }
+
+    .acc-btn { font-size: .875rem; padding: 1rem 1.25rem; }
+    .acc-body { padding: 1.1rem; }
+    .tbl-wrap { border-radius: 8px; }
+    th { font-size: .78rem; padding: .65rem .85rem; }
+    td { font-size: .8rem; padding: .65rem .85rem; }
+
+    .diagram-box { padding: 1.5rem; margin: 1.25rem 0; }
+    .diagram-img { padding: .75rem; }
+
+    .video-info { padding: 1.25rem; }
+    .video-info h4 { font-size: 1rem; }
+
+    .tutor-box { padding: 1.75rem 1.25rem; }
+    .tutor-box h3 { font-size: 1.1rem; }
+
+    .cu-row { grid-template-columns: 1fr; gap: .2rem; }
+    .cu-row .lbl { font-size: .78rem; color: var(--accent); }
+    .cu-step { font-size: .8rem; }
+
+    .class-hdr { font-size: .875rem; }
+    .class-item { font-size: .75rem; }
+
+    .lightbox-content { max-width: 95%; padding: .3rem; }
+    #lightbox-caption { font-size: .85rem; padding: 10px 0; }
+    .lightbox-close { top: 12px; right: 16px; font-size: 32px; }
+  }
+
+  /* ══════════════════════════════════════════
+     RESPONSIVE — VERY SMALL (≤400px)
+  ══════════════════════════════════════════ */
+  @media (max-width: 400px) {
+    .team { grid-template-columns: 1fr; }
+    .contact-grid { grid-template-columns: 1fr; }
+    .stats { flex-direction: column; }
+    .stat { min-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ OVERLAY ═══════════════ -->
+<div class="nav-overlay" id="nav-overlay" onclick="closeNav()"></div>
+
+<!-- ═══════════════ NAVBAR ═══════════════ -->
+<nav>
+  <a class="nav-logo" href="#" onclick="showSection('inicio')">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+      <rect width="28" height="28" rx="8" fill="url(#lg1)"/>
+      <path d="M7 14h4v5H7v-5zm5-4h4v9h-4V10zm5-3h4v12h-4V7z" fill="white" opacity=".9"/>
+      <defs><linearGradient id="lg1" x1="0" y1="0" x2="28" y2="28"><stop stop-color="#5c2e16"/><stop offset="1" stop-color="#2d5016"/></linearGradient></defs>
+    </svg>
+    <span>GymChukuta</span>
+  </a>
+
+  <!-- Hamburger button -->
+  <button class="nav-hamburger" id="nav-hamburger" aria-label="Menú" aria-expanded="false" onclick="toggleNav()">
+    <span></span><span></span><span></span>
+  </button>
+
+  <ul class="nav-links" id="nav-links" role="navigation">
+    <li><a href="#" class="active" id="nav-inicio" onclick="showSection('inicio')">Inicio</a></li>
+    <li class="has-dropdown">
+      <button onclick="toggleSubMenu(this);showSection('marco')" id="nav-marco">
+        Marco Teórico
+        <svg class="chevron" width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+      </button>
+      <div class="dropdown-menu" id="dropdown-marco">
+        <a href="#" onclick="showSection('marco');showMT('intro')">Introducción</a>
+        <a href="#" onclick="showSection('marco');showMT('antecedentes')">Antecedentes</a>
+        <a href="#" onclick="showSection('marco');showMT('problema')">Planteamiento del Problema</a>
+        <a href="#" onclick="showSection('marco');showMT('formulacion')">Formulación del Problema</a>
+        <a href="#" onclick="showSection('marco');showMT('objetivos')">Objetivos</a>
+        <a href="#" onclick="showSection('marco');showMT('scrum')">Metodología SCRUM</a>
+        <a href="#" onclick="showSection('marco');showMT('paradigmas')">Paradigmas</a>
+        <a href="#" onclick="showSection('marco');showMT('planificacion')">Planificación</a>
+      </div>
+    </li>
+    <li><a href="#" id="nav-estructurado" onclick="showSection('estructurado')">Análisis Estructurado</a></li>
+    <li><a href="#" id="nav-oo" onclick="showSection('oo')">Análisis OO</a></li>
+    <li><a href="#" id="nav-video" onclick="showSection('video')">Video</a></li>
+    <li><a href="#" id="nav-contacto" onclick="showSection('contacto')">Contacto</a></li>
+  </ul>
+</nav>
+
+<!-- ═══════════════ INICIO ═══════════════ -->
+<section id="inicio" class="active">
+<div class="container">
+  <div class="hero">
+    <div class="hero-badge">
+      <svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 4v4l2 1" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
+      UMSA · Carrera de Informática · 2026
+    </div>
+    <h1>Sistema de Gestión y Control<br/>Gimnasio <em style="font-style:normal;">Chukuta</em></h1>
+    <p>Análisis y Diseño de Sistemas — Aplicación de paradigmas Estructurado y Orientado a Objetos para la digitalización de un centro deportivo paceño.</p>
+    <div class="stats">
+      <div class="stat"><div class="stat-n">6</div><div class="stat-l">Módulos del Sistema</div></div>
+      <div class="stat"><div class="stat-n">5</div><div class="stat-l">Integrantes</div></div>
+      <div class="stat"><div class="stat-n">4</div><div class="stat-l">Sprints SCRUM</div></div>
+      <div class="stat"><div class="stat-n">2</div><div class="stat-l">Paradigmas</div></div>
+    </div>
+  </div>
+
+  <div class="sec-title">Sobre el <span>Proyecto</span></div>
+  <p class="sec-sub">Una solución integral que reemplaza hojas de cálculo por un sistema centralizado y automatizado.</p>
+  <div class="cards">
+    <div class="card">
+      <div class="card-icon ic-v">📊</div>
+      <h3>Análisis Estructurado</h3>
+      <p>Diagramas de Flujo de Datos (DFD Niveles 0-2), Modelo Entidad-Relación con notación Chen y Diccionario de Datos completo.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon ic-g">🔷</div>
+      <h3>Análisis Orientado a Objetos</h3>
+      <p>Diagrama de Clases UML, Casos de Uso del Sistema, Casos de Uso de Negocio (RUP) y Diagrama de Procesos BPMN.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon ic-o">⚡</div>
+      <h3>Metodología SCRUM</h3>
+      <p>Desarrollo iterativo e incremental en 4 Sprints de 1 semana, con Product Backlog, Sprint Reviews y entrega continua de valor.</p>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="sec-title">Nuestro <span>Equipo</span></div>
+  <p class="sec-sub">Universidad Mayor de San Andrés · Tutor: M.Sc. Miguel Cotaña Mier</p>
+  <div class="team">
+    <div class="member">
+      <div class="avatar">WH</div>
+      <h4>William Humiri Valencia</h4>
+      <span>C.I. 14291518</span>
+    </div>
+    <div class="member">
+      <div class="avatar">AT</div>
+      <h4>Angel Ariel Tapia Huayta</h4>
+      <span>C.I. 10913681</span>
+    </div>
+    <div class="member">
+      <div class="avatar">PN</div>
+      <h4>Pablo Nieva Montalvo</h4>
+      <span>C.I. 8306320</span>
+    </div>
+    <div class="member">
+      <div class="avatar">RL</div>
+      <h4>Roberto Laime Rojas</h4>
+      <span>C.I. 10001300</span>
+    </div>
+    <div class="member">
+      <div class="avatar">LA</div>
+      <h4>Leandro Alanes Oña</h4>
+      <span>C.I. 12737305</span>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════ MARCO TEÓRICO ═══════════════ -->
+<section id="marco">
+<div class="container">
+  <div class="sec-title">Marco <span>Teórico</span></div>
+  <p class="sec-sub">Fundamentos teóricos, antecedentes y planificación del proyecto.</p>
+  <div class="mt-layout">
+    <aside class="mt-sidebar">
+      <ul>
+        <li><a href="#" class="active" id="mt-intro" onclick="showMT('intro')">Introducción</a></li>
+        <li><a href="#" id="mt-antecedentes" onclick="showMT('antecedentes')">Antecedentes</a></li>
+        <li><a href="#" id="mt-problema" onclick="showMT('problema')">Planteamiento del Problema</a></li>
+        <li><a href="#" id="mt-formulacion" onclick="showMT('formulacion')">Formulación del Problema</a></li>
+        <li><a href="#" id="mt-objetivos" onclick="showMT('objetivos')">Objetivos</a></li>
+        <li><a href="#" id="mt-scrum" onclick="showMT('scrum')">Metodología SCRUM</a></li>
+        <li><a href="#" id="mt-paradigmas" onclick="showMT('paradigmas')">Paradigmas</a></li>
+        <li><a href="#" id="mt-planificacion" onclick="showMT('planificacion')">Planificación</a></li>
+      </ul>
+    </aside>
+    <div class="mt-content">
+
+      <div id="mt-c-intro" class="active">
+        <h3 style="font-size:1.2rem;font-weight:700;margin-bottom:1rem;">Introducción</h3>
+        <p style="color:var(--text-muted);line-height:1.8;margin-bottom:1rem;">La transformación digital se ha consolidado como un factor determinante para la competitividad de las organizaciones en todos los sectores productivos. Según <strong style="color:var(--text);">Pressman (2015)</strong>, la ingeniería de software permite construir sistemas confiables y eficientes que resuelven problemas reales del mundo mediante la aplicación de métodos sistemáticos de análisis, diseño e implementación.</p>
+        <p style="color:var(--text-muted);line-height:1.8;margin-bottom:1rem;">En el ámbito de los centros deportivos y gimnasios, la gestión administrativa enfrenta desafíos particulares relacionados con el control de membresías, el seguimiento de pagos, la atención al cliente y la supervisión del personal, procesos que tradicionalmente se han realizado de forma manual o con herramientas ofimáticas genéricas.</p>
+        <p style="color:var(--text-muted);line-height:1.8;margin-bottom:1rem;"><strong style="color:var(--text);">Kendall y Kendall (2020)</strong> sostienen que el análisis y diseño de sistemas constituye un proceso fundamental para comprender las necesidades de una organización y traducirlas en especificaciones técnicas que guíen el desarrollo de soluciones informáticas.</p>
+        <div class="info"><strong>Propósito del estudio:</strong> Validar y demostrar cómo la transición de un modelo de gestión empírico y manual hacia una arquitectura de software centralizada puede transformar la operatividad de un centro deportivo como el gimnasio Chukuta en La Paz, Bolivia.</div>
+        <div class="cards" style="margin-top:1.5rem;">
+          <div class="card" style="padding:1.25rem;">
+            <div style="font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-bottom:.4rem;">Sección I</div>
+            <p style="font-size:.85rem;">Generalidades y Marco Teórico: contexto del problema, objetivos, metodología SCRUM y planificación.</p>
+          </div>
+          <div class="card" style="padding:1.25rem;">
+            <div style="font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--accent2);margin-bottom:.4rem;">Sección II</div>
+            <p style="font-size:.85rem;">Análisis y Diseño organizado por Sprints: técnicas Estructuradas y Orientadas a Objetos.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="mt-c-antecedentes">
+        <h3 style="font-size:1.2rem;font-weight:700;margin-bottom:1rem;">Antecedentes del Proyecto</h3>
+        <p style="color:var(--text-muted);line-height:1.8;margin-bottom:1rem;">Durante un período de observación y diagnóstico de <strong style="color:var(--text);">tres meses</strong>, se realizó un seguimiento exhaustivo de los procesos administrativos y operativos del gimnasio Chukuta. La institución no cuenta con una plataforma tecnológica integrada y depende casi exclusivamente de <strong style="color:var(--text);">hojas de cálculo en Microsoft Excel</strong>.</p>
+        <div class="problem-box">
+          <h4>⚠ Problemas Identificados en el Diagnóstico</h4>
+          <ul class="problem-list">
+            <li>Ineficiencia operativa en atención al cliente — actualización manual de membresías y huellas dactilares generan demoras en recepción.</li>
+            <li>Sin mecanismos de verificación de asistencia del personal en tiempo real — imposibilita fiscalización de jornadas laborales.</li>
+            <li>Descontrol en administración de casilleros — sin registro centralizado, asignaciones duplicadas y reclamos frecuentes.</li>
+            <li>Vulnerabilidad en integridad de datos — sin validación adecuada ni alertas automáticas de vencimiento de membresías.</li>
+            <li>Infraestructura insuficiente para el crecimiento del negocio — limita la capacidad de decisiones basadas en datos.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div id="mt-c-problema">
+        <h3 style="font-size:1.2rem;font-weight:700;margin-bottom:1rem;">Planteamiento del Problema Principal</h3>
+        <p style="color:var(--text-muted);line-height:1.8;margin-bottom:1rem;">El gimnasio opera actualmente bajo un modelo de gestión <strong style="color:var(--text);">arcaico y descentralizado</strong>, fundamentado en procesos manuales y el uso de herramientas de oficina genéricas (Excel) que no están diseñadas para la escala operativa del negocio.</p>
+        <div class="problem-box">
+          <h4>📋 Problemas Secundarios</h4>
+          <ul class="problem-list">
+            <li><strong style="color:var(--text);">PS1:</strong> Inexistencia de control automatizado de membresías y caducidad de pagos — pérdida de ingresos por membresías vencidas no renovadas.</li>
+            <li><strong style="color:var(--text);">PS2:</strong> Deficiencia en el proceso de atención y registro de clientes en recepción — demoras y errores frecuentes en hojas de cálculo.</li>
+            <li><strong style="color:var(--text);">PS3:</strong> Ausencia de supervisión y control de asistencia del personal en tiempo real — impide evaluación del desempeño.</li>
+            <li><strong style="color:var(--text);">PS4:</strong> Carencia de sistema de reserva y asignación de casilleros — genera asignaciones duplicadas y reclamos.</li>
+          </ul>
+        </div>
+        <div class="diagram-box">
+          <div class="diagram-title">Diagrama: Árbol de Problemas</div>
+          <img src="img/arbol_problemas.png" alt="Árbol de Problemas" class="diagram-img">
+        </div>
+      </div>
+
+      <div id="mt-c-formulacion">
+        <h3 style="font-size:1.2rem;font-weight:700;margin-bottom:1rem;">Formulación del Problema</h3>
+        <div class="q-box">
+          <strong>"¿De qué manera el diseño e implementación de un sistema de gestión automatizado permitirá optimizar los procesos administrativos, el control de personal y la atención al cliente en el gimnasio, superando las limitaciones operativas del modelo actual basado en registros manuales?"</strong>
+        </div>
+        <p style="color:var(--text-muted);line-height:1.8;margin-top:1rem;">El propósito fundamental es validar y demostrar cómo la transición de un modelo de gestión empírico y manual hacia una <strong style="color:var(--text);">arquitectura de software centralizada</strong> puede transformar la operatividad del centro deportivo, estableciendo un precedente de eficiencia operativa que elimine la vulnerabilidad de los datos alojados en herramientas ofimáticas tradicionales.</p>
+        <div class="divider"></div>
+        <h4 style="margin-bottom:1rem;">Justificación</h4>
+        <p style="color:var(--text-muted);line-height:1.8;">El desarrollo del sistema se justifica por la necesidad de reemplazar los procesos manuales actuales que generan pérdida de datos, errores en el control de membresías y atención deficiente. El sistema permitirá optimizar tiempos de respuesta, garantizar la integridad de la información y proporcionar herramientas de control gerencial en tiempo real.</p>
+        <div class="info" style="margin-top:1.25rem;"><strong>Alcance del sistema:</strong> Gestión de clientes, membresías, pagos, casilleros, empleados y reportes gerenciales. <strong>Fuera de alcance:</strong> App móvil, pasarelas de pago en línea, contabilidad avanzada.</div>
+      </div>
+
+      <div id="mt-c-objetivos">
+        <h3 style="font-size:1.2rem;font-weight:700;margin-bottom:1rem;">Objetivos</h3>
+        <div class="card" style="margin-bottom:1.25rem;border-color:rgba(92,46,22,0.2);">
+          <div style="font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-bottom:.5rem;">Objetivo General</div>
+          <p>Desarrollar un sistema de información integral para la gestión administrativa y operativa del gimnasio Chukuta que optimice el control de usuarios, recursos y personal, garantizando la agilidad en los procesos y la fiabilidad de la información en tiempo real.</p>
+        </div>
+        <h4 style="margin-bottom:1rem;font-size:.95rem;">Objetivos Específicos</h4>
+        <div class="cards">
+          <div class="card" style="padding:1.25rem;">
+            <div style="font-size:1.5rem;margin-bottom:.5rem;">🔔</div>
+            <h3 style="font-size:.875rem;">Automatizar Control de Membresías</h3>
+            <p style="font-size:.8rem;">Alertas automáticas de expiración y actualización de estados de pago sustituyendo hojas de cálculo manuales.</p>
+          </div>
+          <div class="card" style="padding:1.25rem;">
+            <div style="font-size:1.5rem;margin-bottom:.5rem;">⚡</div>
+            <h3 style="font-size:.875rem;">Optimizar Flujo de Acceso</h3>
+            <p style="font-size:.8rem;">Registro eficiente con actualización masiva o sincronizada, eliminando lentitud en la recepción.</p>
+          </div>
+          <div class="card" style="padding:1.25rem;">
+            <div style="font-size:1.5rem;margin-bottom:.5rem;">👥</div>
+            <h3 style="font-size:.875rem;">Gestionar Empleados en Tiempo Real</h3>
+            <p style="font-size:.8rem;">Panel de control para verificar horas de entrada, salida y permanencia de manera inmediata.</p>
+          </div>
+          <div class="card" style="padding:1.25rem;">
+            <div style="font-size:1.5rem;margin-bottom:.5rem;">🔐</div>
+            <h3 style="font-size:.875rem;">Digitalizar Casilleros</h3>
+            <p style="font-size:.8rem;">Módulo de reserva y asignación con control estricto de disponibilidad y uso.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="mt-c-scrum">
+        <h3 style="font-size:1.2rem;font-weight:700;margin-bottom:1rem;">Metodología de Desarrollo: SCRUM</h3>
+        <p style="color:var(--text-muted);line-height:1.8;margin-bottom:1.25rem;">SCRUM es un marco de trabajo ágil basado en ciclos cortos llamados <strong style="color:var(--text);">Sprints</strong>, que promueve la adaptabilidad, colaboración y entrega continua de valor. El proyecto se divide en Sprints de 1 semana.</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Rol SCRUM</th><th>Asignado a</th><th>Responsabilidad</th></tr></thead>
+            <tbody>
+              <tr><td><span class="badge badge-v">Product Owner</span></td><td>Integrante 1</td><td>Define prioridades, gestiona Product Backlog y valida entregas</td></tr>
+              <tr><td><span class="badge badge-g">Scrum Master</span></td><td>Integrante 2</td><td>Facilita el proceso SCRUM y elimina impedimentos</td></tr>
+              <tr><td><span class="badge badge-o">Equipo de Desarrollo</span></td><td>Integrantes 3, 4, 5</td><td>Realizan el análisis, diseño y documentación</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h4 style="margin:1.5rem 0 1rem;font-size:.95rem;">Sprints del Proyecto</h4>
+        <div class="sprint-grid">
+          <div class="sprint-card s1"><h4>Sprint 1 · 12–18 May</h4><p>Sección I: Generalidades, marco teórico, antecedentes, planteamiento, objetivos, metodología y planificación.</p></div>
+          <div class="sprint-card s2"><h4>Sprint 2 · 19–25 May</h4><p>Análisis Estructurado: DFD (Contexto, Nivel 1, Nivel 2), Entidad-Relación y Diccionario de Datos.</p></div>
+          <div class="sprint-card s3"><h4>Sprint 3 · 26 May–1 Jun</h4><p>Análisis Orientado a Objetos: Casos de uso, Diagrama de clases, Diagramas de secuencia y actividad.</p></div>
+          <div class="sprint-card s4"><h4>Sprint 4 · 2–8 Jun</h4><p>Integración y entrega final: revisión, publicación web y defensa del proyecto.</p></div>
+        </div>
+      </div>
+
+      <div id="mt-c-paradigmas">
+        <h3 style="font-size:1.2rem;font-weight:700;margin-bottom:1rem;">Paradigmas de Análisis y Diseño</h3>
+        <div class="cards">
+          <div class="card" style="border-color:rgba(92,46,22,0.2);">
+            <div class="card-icon ic-v">📐</div>
+            <h3>Análisis Estructurado</h3>
+            <ul class="sub-list" style="margin-top:.5rem;">
+              <li>Diagrama de Flujo de Datos — Contexto (Nivel 0)</li>
+              <li>DFD Nivel 1 — procesos principales</li>
+              <li>DFD Nivel 2 — subprocesos detallados</li>
+              <li>Diagrama Entidad-Relación (notación Chen)</li>
+              <li>Diccionario de Datos</li>
+            </ul>
+          </div>
+          <div class="card" style="border-color:rgba(45,80,22,0.2);">
+            <div class="card-icon ic-g">🔷</div>
+            <h3>Análisis y Diseño OO (UML)</h3>
+            <ul class="sub-list" style="margin-top:.5rem;">
+              <li>Diagrama de Casos de Uso del Sistema</li>
+              <li>Diagrama de Clases</li>
+              <li>Diagrama de Procesos (BPMN)</li>
+              <li>Casos de Uso de Negocio (RUP)</li>
+              <li>Casos de Uso a Nivel Expandido (Larman)</li>
+            </ul>
+          </div>
+        </div>
+        <h4 style="margin:1.5rem 0 .75rem;font-size:.95rem;">Técnicas de Recolección de Datos</h4>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Técnica</th><th>Descripción</th><th>Instrumento</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Observación directa</strong></td><td>3 meses de observación en el gimnasio. Procesos de atención, membresías, acceso y casilleros.</td><td>Fichas de observación</td></tr>
+              <tr><td><strong>Entrevistas</strong></td><td>Entrevistas semiestructuradas al propietario y personal de recepción.</td><td>Guía de entrevista</td></tr>
+              <tr><td><strong>Análisis documental</strong></td><td>Revisión de archivos Excel para control de membresías y pagos. Identificación de deficiencias.</td><td>Fichas de análisis documental</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="mt-c-planificacion">
+        <h3 style="font-size:1.2rem;font-weight:700;margin-bottom:1rem;">Planificación de Actividades</h3>
+        <h4 style="font-size:1rem;font-weight:700;margin-bottom:0.75rem;color:var(--accent);">Diagrama de GANTT</h4>
+        <div class="gantt">
+          <div class="gantt-cell gantt-hdr">Fase / Actividad</div>
+          <div class="gantt-cell gantt-hdr" style="text-align:center;">S1</div>
+          <div class="gantt-cell gantt-hdr" style="text-align:center;">S2</div>
+          <div class="gantt-cell gantt-hdr" style="text-align:center;">S3</div>
+          <div class="gantt-cell gantt-hdr" style="text-align:center;">S4</div>
+
+          <div class="gantt-cell" colspan="5" style="background:rgba(108,99,255,.1);color:var(--accent);font-weight:600;">FASE I — Generalidades y Marco Teórico</div>
+          <div></div><div></div><div></div><div></div>
+
+          <div class="gantt-cell">Definición del alcance y objetivos</div>
+          <div class="gantt-cell gantt-mark"><div class="gm"></div></div>
+          <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+
+          <div class="gantt-cell">Revisión bibliográfica y antecedentes</div>
+          <div class="gantt-cell gantt-mark"><div class="gm"></div></div>
+          <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+
+          <div class="gantt-cell">Árbol de problemas y formulación</div>
+          <div class="gantt-cell gantt-mark"><div class="gm"></div></div>
+          <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+
+          <div class="gantt-cell" colspan="5" style="background:rgba(0,212,170,.07);color:var(--accent2);font-weight:600;">FASE II — Análisis Estructurado</div>
+          <div></div><div></div><div></div><div></div>
+
+          <div class="gantt-cell">Diagramas DFD (Contexto y Nivel 1)</div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell gantt-mark"><div class="gm" style="background:linear-gradient(135deg,var(--accent2),#009977);"></div></div>
+          <div class="gantt-cell"></div><div class="gantt-cell"></div>
+
+          <div class="gantt-cell">Diccionario de datos y ERD</div>
+          <div class="gantt-cell"></div>
+          <div class="gantt-cell gantt-mark"><div class="gm" style="background:linear-gradient(135deg,var(--accent2),#009977);"></div></div>
+          <div class="gantt-cell"></div><div class="gantt-cell"></div>
+
+          <div class="gantt-cell" colspan="5" style="background:rgba(255,165,0,.07);color:#ffa500;font-weight:600;">FASE III — Análisis Orientado a Objetos</div>
+          <div></div><div></div><div></div><div></div>
+
+          <div class="gantt-cell">Casos de uso y actores</div>
+          <div class="gantt-cell"></div><div class="gantt-cell"></div>
+          <div class="gantt-cell gantt-mark"><div class="gm" style="background:linear-gradient(135deg,#ffa500,#cc7700);"></div></div>
+          <div class="gantt-cell"></div>
+
+          <div class="gantt-cell">Diagrama de clases y diseño BD</div>
+          <div class="gantt-cell"></div><div class="gantt-cell"></div>
+          <div class="gantt-cell gantt-mark"><div class="gm" style="background:linear-gradient(135deg,#ffa500,#cc7700);"></div></div>
+          <div class="gantt-cell"></div>
+
+          <div class="gantt-cell">Revisión final y entrega</div>
+          <div class="gantt-cell"></div><div class="gantt-cell"></div><div class="gantt-cell"></div>
+          <div class="gantt-cell gantt-mark"><div class="gm" style="background:linear-gradient(135deg,var(--accent3),#cc0033);"></div></div>
+        </div>
+
+        <div class="divider"></div>
+        <h4 style="font-size:1rem;font-weight:700;margin-bottom:0.75rem;color:var(--accent);">Diagrama de PERT (Program Evaluation and Review Technique)</h4>
+        <p style="color:var(--text-muted);font-size:.875rem;line-height:1.7;margin-bottom:1rem;">El diagrama PERT permite visualizar la secuencia de actividades del proyecto, sus dependencias y la duración estimada de cada tarea, identificando la ruta crítica del proyecto.</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Actividad</th><th>Responsable</th><th>Predecesor</th><th>Duración</th></tr></thead>
+            <tbody>
+              <tr><td><span class="badge badge-v">A</span> Definición del alcance y objetivos</td><td>Todo el equipo</td><td>—</td><td>2 días</td></tr>
+              <tr><td><span class="badge badge-v">B</span> Revisión bibliográfica y antecedentes</td><td>Int. 1–2</td><td>A</td><td>2 días</td></tr>
+              <tr><td><span class="badge badge-v">C</span> Árbol de problemas y formulación</td><td>Int. 3</td><td>A</td><td>2 días</td></tr>
+              <tr><td><span class="badge badge-g">D</span> Planificación (Gantt, fases)</td><td>Int. 4</td><td>B, C</td><td>1 día</td></tr>
+              <tr><td><span class="badge badge-g">E</span> Redacción Módulo I</td><td>Todo el equipo</td><td>D</td><td>2 días</td></tr>
+              <tr><td><span class="badge badge-o">F</span> DFD Contexto y Nivel 1</td><td>Int. 1–3</td><td>E</td><td>3 días</td></tr>
+              <tr><td><span class="badge badge-o">G</span> Diccionario de datos</td><td>Int. 2</td><td>E</td><td>4 días</td></tr>
+              <tr><td><span class="badge badge-o">H</span> Especificación de procesos</td><td>Int. 4–5</td><td>F, G</td><td>2 días</td></tr>
+              <tr><td><span class="badge badge-r">I</span> Casos de uso y actores</td><td>Int. 1–2</td><td>H</td><td>3 días</td></tr>
+              <tr><td><span class="badge badge-r">J</span> Diagramas de clases y secuencia</td><td>Int. 3–4</td><td>H</td><td>3 días</td></tr>
+              <tr><td><span class="badge badge-r">K</span> Diseño de base de datos</td><td>Int. 5</td><td>I, J</td><td>3 días</td></tr>
+              <tr><td><span class="badge" style="background:#f3efe6;color:#5c2e16;border:1px solid #d4c5b0;">L</span> Revisión final y entrega</td><td>Todo el equipo</td><td>K</td><td>5 días</td></tr>
+            </tbody>
+            <tfoot>
+              <tr style="background:#ece4d7;font-weight:700;"><td colspan="3" style="text-align:right;color:#5c2e16;">DURACIÓN TOTAL</td><td style="color:#5c2e16;">28 días</td></tr>
+            </tfoot>
+          </table>
+        </div>
+        <div class="info"><strong>Ruta crítica:</strong> A → C → D → E → G → H → J → K → L (18 días). Cualquier retraso en estas actividades impacta directamente la fecha de entrega final del proyecto.</div>
+        <div class="diagram-box">
+          <div class="diagram-title">Diagrama de PERT — Red de Actividades del Proyecto</div>
+          <img src="img/pert-Página-2.drawio.png" alt="Diagrama de PERT" class="diagram-img">
+        </div>
+      </div>
+
+    </div><!-- end mt-content -->
+  </div><!-- end mt-layout -->
+</div>
+</section>
+
+<!-- ═══════════════ ANÁLISIS ESTRUCTURADO ═══════════════ -->
+<section id="estructurado">
+<div class="container">
+  <div class="sec-title">Análisis <span>Estructurado</span></div>
+  <p class="sec-sub">Sprint 2 — 19 al 25 de Mayo de 2026 · DFD, ERD y Diccionario de Datos</p>
+
+  <h3 style="font-size:1rem;font-weight:700;margin-bottom:.75rem;color:var(--accent);">2.1 Diagrama de Contexto (DFD Nivel 0)</h3>
+  <p style="color:var(--text-muted);font-size:.875rem;line-height:1.7;margin-bottom:1rem;">El Diagrama de Contexto representa la vista más general del sistema como un único proceso que interactúa con dos entidades externas: el Recepcionista y el Administrador.</p>
+  <div class="diagram-box">
+    <div class="diagram-title">Diagrama de Contexto (DFD Nivel 0)</div>
+    <img src="img/dfd_nivel0_contexto.png" alt="Diagrama de Contexto (DFD Nivel 0)" class="diagram-img">
+  </div>
+
+  <div class="divider"></div>
+  <h3 style="font-size:1rem;font-weight:700;margin-bottom:.75rem;color:var(--accent);">2.2 DFD Nivel 1 — Procesos Principales</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Proceso</th><th>Actor</th><th>Descripción</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-v">1.0</span></td><td>Gestionar Clientes</td><td>Recepcionista</td><td>Registro, búsqueda y actualización de datos</td></tr>
+        <tr><td><span class="badge badge-v">2.0</span></td><td>Gestionar Membresías</td><td>Recepcionista</td><td>Asignación, renovación y consulta de estado</td></tr>
+        <tr><td><span class="badge badge-v">3.0</span></td><td>Registrar Pagos</td><td>Recepcionista</td><td>Registro, comprobantes y consulta de historial</td></tr>
+        <tr><td><span class="badge badge-g">4.0</span></td><td>Gestionar Planes</td><td>Administrador</td><td>Creación, modificación y consulta de planes</td></tr>
+        <tr><td><span class="badge badge-g">5.0</span></td><td>Generar Reportes</td><td>Administrador</td><td>Reportes de membresías, pagos, planes y personal</td></tr>
+        <tr><td><span class="badge badge-g">6.0</span></td><td>Gestionar Empleados</td><td>Administrador</td><td>Registro, modificación y consulta de empleados</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info"><strong>Almacenes de datos:</strong> D1 Clientes · D2 Membresías · D3 Pagos · D4 Planes · D5 Empleado</div>
+  <div class="diagram-box">
+    <div class="diagram-title">Diagrama de Flujo de Datos (DFD Nivel 1)</div>
+    <img src="img/dfd_nivel1.png" alt="Diagrama de Flujo de Datos (DFD Nivel 1)" class="diagram-img">
+  </div>
+
+  <div class="divider"></div>
+  <h3 style="font-size:1rem;font-weight:700;margin-bottom:.75rem;color:var(--accent);">2.3 DFD Nivel 2 — Subprocesos Detallados</h3>
+  <div class="accordion">
+    <div class="acc-item">
+      <button class="acc-btn" onclick="toggleAcc(this)">📋 Proceso 1.0 — Gestionar Clientes <span class="acc-icon">+</span></button>
+      <div class="acc-body">
+        <ul class="sub-list">
+          <li><strong>1.1 Registrar Cliente:</strong> El recepcionista ingresa datos. El sistema valida CI no duplicado y almacena en D1|Clientes.</li>
+          <li><strong>1.2 Buscar Cliente:</strong> Localiza clientes por CI o nombre consultando D1|Clientes y retorna resultados.</li>
+          <li><strong>1.3 Actualizar Datos:</strong> Lee datos actuales de D1|Clientes, aplica modificaciones y guarda el cliente actualizado.</li>
+        </ul>
+        <div class="diagram-box sub-diagram">
+          <img src="img/dfd_nivel2_clientes.png" alt="DFD Nivel 2 - Gestionar Clientes" class="diagram-img">
+        </div>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" onclick="toggleAcc(this)">🎫 Proceso 2.0 — Gestionar Membresías <span class="acc-icon">+</span></button>
+      <div class="acc-body">
+        <ul class="sub-list">
+          <li><strong>2.1 Asignar Membresía:</strong> Verifica cliente en D1 y plan en D4. Crea nueva membresía en D2|Membresías.</li>
+          <li><strong>2.2 Renovar Membresía:</strong> Lee membresía actual de D2, consulta plan en D4 y genera renovación con nuevas fechas.</li>
+          <li><strong>2.3 Consultar Estado:</strong> Busca por CI en D2|Membresías y retorna estado actual (activa/vencida/pendiente).</li>
+        </ul>
+        <div class="diagram-box sub-diagram">
+          <img src="img/dfd_nivel2_membresias.png" alt="DFD Nivel 2 - Gestionar Membresías" class="diagram-img">
+        </div>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" onclick="toggleAcc(this)">💳 Proceso 3.0 — Registrar Pagos <span class="acc-icon">+</span></button>
+      <div class="acc-body">
+        <ul class="sub-list">
+          <li><strong>3.1 Registrar Pago:</strong> Recibe datos de pago, valida membresía en D2 y almacena en D3|Pagos.</li>
+          <li><strong>3.2 Generar Comprobante:</strong> Recibe datos del pago registrado y genera comprobante imprimible.</li>
+          <li><strong>3.3 Consultar Historial:</strong> Recibe id_cliente y rango de fechas, consulta D3 y retorna registros.</li>
+        </ul>
+        <div class="diagram-box sub-diagram">
+          <img src="img/dfd_nivel2_pagos.png" alt="DFD Nivel 2 - Registrar Pagos" class="diagram-img">
+        </div>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" onclick="toggleAcc(this)">📦 Proceso 4.0 — Gestionar Planes <span class="acc-icon">+</span></button>
+      <div class="acc-body">
+        <ul class="sub-list">
+          <li><strong>4.1 Crear Plan:</strong> El administrador ingresa nombre, duración y precio. Sistema genera ID y almacena en D4.</li>
+          <li><strong>4.2 Modificar Plan:</strong> Lee datos actuales de D4, aplica modificaciones y guarda plan actualizado.</li>
+          <li><strong>4.3 Consultar Plan:</strong> Consulta D4 y retorna informe del plan solicitado.</li>
+        </ul>
+        <div class="diagram-box sub-diagram">
+          <img src="img/dfd_nivel2_planes.png" alt="DFD Nivel 2 - Gestionar Planes" class="diagram-img">
+        </div>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" onclick="toggleAcc(this)">📊 Proceso 5.0 — Generar Reportes <span class="acc-icon">+</span></button>
+      <div class="acc-body">
+        <ul class="sub-list">
+          <li><strong>5.1 Reporte de Membresías:</strong> Consulta D1 y D2 — estadísticas activas, vencidas y pendientes.</li>
+          <li><strong>5.2 Reporte de Pagos:</strong> Consulta D3 — ingresos por período.</li>
+          <li><strong>5.3 Reporte de Planes:</strong> Consulta D4 — planes más contratados.</li>
+          <li><strong>5.4 Consolidar Reporte:</strong> Integra reportes 5.1, 5.2, 5.3 y 5.5 en reporte consolidado.</li>
+          <li><strong>5.5 Reporte de Personal:</strong> Consulta D5 — asistencia y desempeño del personal.</li>
+        </ul>
+        <div class="diagram-box sub-diagram">
+          <img src="img/dfd_nivel2_reportes.png" alt="DFD Nivel 2 - Generar Reportes" class="diagram-img">
+        </div>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" onclick="toggleAcc(this)">👤 Proceso 6.0 — Gestionar Empleados <span class="acc-icon">+</span></button>
+      <div class="acc-body">
+        <ul class="sub-list">
+          <li><strong>6.1 Registrar Empleado:</strong> Valida CI único, nombre de usuario único, genera id_empleado y almacena con estado 'activo'.</li>
+          <li><strong>6.2 Modificar Empleado:</strong> Lee registro de D5, aplica modificaciones (rol, estado, datos personales) y guarda.</li>
+          <li><strong>6.3 Consultar Empleado:</strong> Filtra D5 por nombre, CI o rol y retorna lista o ficha completa.</li>
+        </ul>
+        <div class="diagram-box sub-diagram">
+          <img src="img/dfd_nivel2_empleados.png" alt="DFD Nivel 2 - Gestionar Empleados" class="diagram-img">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <h3 style="font-size:1rem;font-weight:700;margin-bottom:.75rem;color:var(--accent);">2.4 Modelo Entidad-Relación (Notación Chen)</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Entidad</th><th>Clave Primaria</th><th>Descripción</th></tr></thead>
+      <tbody>
+        <tr><td><span class="badge badge-v">CLIENTE</span></td><td>id_cliente</td><td>Personas que asisten al gimnasio como socios</td></tr>
+        <tr><td><span class="badge badge-g">PLAN</span></td><td>id_plan</td><td>Planes de membresía ofrecidos por el gimnasio</td></tr>
+        <tr><td><span class="badge badge-o">MEMBRESÍA</span></td><td>id_membresia</td><td>Registros de membresías asignadas a clientes</td></tr>
+        <tr><td><span class="badge badge-r">PAGO</span></td><td>id_pago</td><td>Transacciones de pago realizadas por clientes</td></tr>
+        <tr><td><span class="badge badge-v">EMPLEADO</span></td><td>id_empleado</td><td>Personal del gimnasio (recepcionistas, administradores, entrenadores)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Relación</th><th>Entidad 1</th><th>Cardinalidad</th><th>Entidad 2</th><th>Descripción</th></tr></thead>
+      <tbody>
+        <tr><td>tiene</td><td>CLIENTE</td><td><span class="badge badge-v">1:N</span></td><td>MEMBRESÍA</td><td>Un cliente puede tener muchas membresías</td></tr>
+        <tr><td>define</td><td>PLAN</td><td><span class="badge badge-v">1:N</span></td><td>MEMBRESÍA</td><td>Un plan define muchas membresías</td></tr>
+        <tr><td>realiza</td><td>CLIENTE</td><td><span class="badge badge-v">1:N</span></td><td>PAGO</td><td>Un cliente realiza muchos pagos</td></tr>
+        <tr><td>genera</td><td>MEMBRESÍA</td><td><span class="badge badge-v">1:N</span></td><td>PAGO</td><td>Una membresía genera muchos pagos</td></tr>
+        <tr><td>atiende</td><td>EMPLEADO</td><td><span class="badge badge-v">1:N</span></td><td>CLIENTE</td><td>Un empleado atiende a muchos clientes</td></tr>
+        <tr><td>registra</td><td>EMPLEADO</td><td><span class="badge badge-v">1:N</span></td><td>MEMBRESÍA</td><td>Un empleado registra muchas membresías</td></tr>
+        <tr><td>comprueba</td><td>EMPLEADO</td><td><span class="badge badge-v">1:N</span></td><td>PAGO</td><td>Un empleado comprueba muchos pagos</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="diagram-box">
+    <div class="diagram-title">Modelo Entidad-Relación (Notación Chen)</div>
+    <img src="img/modelo_entidad_relacion.png" alt="Modelo Entidad-Relación (Notación Chen)" class="diagram-img">
+  </div>
+
+  <div class="divider"></div>
+  <h3 style="font-size:1rem;font-weight:700;margin-bottom:.75rem;color:var(--accent);">2.5 Diccionario de Datos</h3>
+  <div class="accordion">
+    <div class="acc-item">
+      <button class="acc-btn" onclick="toggleAcc(this)">D1 · Tabla CLIENTE <span class="acc-icon">+</span></button>
+      <div class="acc-body">
+        <div class="tbl-wrap" style="margin:0;border:none;border-radius:0;">
+          <table><thead><tr><th>Campo</th><th>Tipo</th><th>Restricción</th><th>Descripción</th></tr></thead><tbody>
+            <tr><td>id_cliente</td><td>INT</td><td>PK, Auto-increment</td><td>Identificador único del cliente</td></tr>
+            <tr><td>nombre</td><td>VARCHAR(50)</td><td>NOT NULL</td><td>Nombre del cliente</td></tr>
+            <tr><td>apellido</td><td>VARCHAR(50)</td><td>NOT NULL</td><td>Apellido del cliente</td></tr>
+            <tr><td>ci</td><td>VARCHAR(15)</td><td>UNIQUE, NOT NULL</td><td>Cédula de identidad</td></tr>
+            <tr><td>telefono</td><td>VARCHAR(15)</td><td>—</td><td>Número de teléfono de contacto</td></tr>
+            <tr><td>direccion</td><td>VARCHAR(100)</td><td>—</td><td>Dirección del domicilio</td></tr>
+            <tr><td>estado</td><td>VARCHAR(10)</td><td>DEFAULT 'activo'</td><td>Estado del cliente (activo/inactivo)</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" onclick="toggleAcc(this)">D2 · Tabla MEMBRESÍA <span class="acc-icon">+</span></button>
+      <div class="acc-body">
+        <div class="tbl-wrap" style="margin:0;border:none;border-radius:0;">
+          <table><thead><tr><th>Campo</th><th>Tipo</th><th>Restricción</th><th>Descripción</th></tr></thead><tbody>
+            <tr><td>id_membresia</td><td>INT</td><td>PK, Auto-increment</td><td>Identificador único de la membresía</td></tr>
+            <tr><td>id_cliente</td><td>INT</td><td>FK → CLIENTE</td><td>Cliente al que se asigna</td></tr>
+            <tr><td>id_plan</td><td>INT</td><td>FK → PLAN</td><td>Plan de membresía asignado</td></tr>
+            <tr><td>fecha_inicio</td><td>DATE</td><td>NOT NULL</td><td>Fecha de inicio de la membresía</td></tr>
+            <tr><td>fecha_fin</td><td>DATE</td><td>NOT NULL</td><td>Fecha de vencimiento</td></tr>
+            <tr><td>estado</td><td>VARCHAR(15)</td><td>DEFAULT 'pendiente'</td><td>Estado (activa/pendiente/vencida)</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" onclick="toggleAcc(this)">D3 · Tabla PAGO <span class="acc-icon">+</span></button>
+      <div class="acc-body">
+        <div class="tbl-wrap" style="margin:0;border:none;border-radius:0;">
+          <table><thead><tr><th>Campo</th><th>Tipo</th><th>Restricción</th><th>Descripción</th></tr></thead><tbody>
+            <tr><td>id_pago</td><td>INT</td><td>PK, Auto-increment</td><td>Identificador único del pago</td></tr>
+            <tr><td>id_cliente</td><td>INT</td><td>FK → CLIENTE</td><td>Cliente que realiza el pago</td></tr>
+            <tr><td>id_membresia</td><td>INT</td><td>FK → MEMBRESÍA</td><td>Membresía asociada al pago</td></tr>
+            <tr><td>monto</td><td>DECIMAL(10,2)</td><td>NOT NULL</td><td>Monto en bolivianos</td></tr>
+            <tr><td>tipo_pago</td><td>VARCHAR(20)</td><td>NOT NULL</td><td>Tipo (efectivo/tarjeta/transferencia)</td></tr>
+            <tr><td>concepto</td><td>VARCHAR(100)</td><td>—</td><td>Descripción del pago</td></tr>
+            <tr><td>fecha_pago</td><td>DATETIME</td><td>DEFAULT NOW()</td><td>Fecha y hora del pago</td></tr>
+            <tr><td>num_comprobante</td><td>VARCHAR(20)</td><td>UNIQUE</td><td>Número de comprobante generado</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" onclick="toggleAcc(this)">D4 · Tabla PLAN <span class="acc-icon">+</span></button>
+      <div class="acc-body">
+        <div class="tbl-wrap" style="margin:0;border:none;border-radius:0;">
+          <table><thead><tr><th>Campo</th><th>Tipo</th><th>Restricción</th><th>Descripción</th></tr></thead><tbody>
+            <tr><td>id_plan</td><td>INT</td><td>PK, Auto-increment</td><td>Identificador único del plan</td></tr>
+            <tr><td>nombre</td><td>VARCHAR(50)</td><td>NOT NULL</td><td>Nombre (Mensual, Trimestral, etc.)</td></tr>
+            <tr><td>duracion_dias</td><td>INT</td><td>NOT NULL</td><td>Duración del plan en días</td></tr>
+            <tr><td>precio</td><td>DECIMAL(10,2)</td><td>NOT NULL</td><td>Precio en bolivianos</td></tr>
+            <tr><td>estado</td><td>VARCHAR(10)</td><td>DEFAULT 'activo'</td><td>Estado del plan</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" onclick="toggleAcc(this)">D5 · Tabla EMPLEADO <span class="acc-icon">+</span></button>
+      <div class="acc-body">
+        <div class="tbl-wrap" style="margin:0;border:none;border-radius:0;">
+          <table><thead><tr><th>Campo</th><th>Tipo</th><th>Restricción</th><th>Descripción</th></tr></thead><tbody>
+            <tr><td>id_empleado</td><td>INT</td><td>PK, Auto-increment</td><td>Identificador único del empleado</td></tr>
+            <tr><td>nombre</td><td>VARCHAR(50)</td><td>NOT NULL</td><td>Nombre del empleado</td></tr>
+            <tr><td>apellido</td><td>VARCHAR(50)</td><td>NOT NULL</td><td>Apellido del empleado</td></tr>
+            <tr><td>ci</td><td>VARCHAR(15)</td><td>UNIQUE, NOT NULL</td><td>Cédula de identidad</td></tr>
+            <tr><td>rol</td><td>VARCHAR(20)</td><td>NOT NULL</td><td>Rol (Recepcionista/Administrador/Entrenador)</td></tr>
+            <tr><td>fecha_contratacion</td><td>DATE</td><td>—</td><td>Fecha de contratación</td></tr>
+            <tr><td>estado</td><td>VARCHAR(10)</td><td>DEFAULT 'activo'</td><td>Estado del empleado</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════ ANÁLISIS OO ═══════════════ -->
+<section id="oo">
+<div class="container">
+  <div class="sec-title">Análisis <span>Orientado a Objetos</span></div>
+  <p class="sec-sub">Sprint 3 — 26 Mayo al 1 Junio de 2026 · UML, BPMN y Casos de Uso</p>
+
+  <h3 style="font-size:1rem;font-weight:700;margin-bottom:.75rem;color:var(--accent);">3.1 Diagrama de Casos de Uso del Sistema</h3>
+  <div class="cards">
+    <div class="card" style="border-color:rgba(92,46,22,0.2);">
+      <div style="font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);margin-bottom:.75rem;">👤 Recepcionista</div>
+      <ul class="sub-list">
+        <li>Iniciar Sesión</li>
+        <li>Registrar Cliente</li>
+        <li>Buscar Cliente</li>
+        <li>Actualizar Datos Cliente</li>
+        <li>Asignar Membresía</li>
+        <li>Consultar Estado Membresía</li>
+        <li>Renovar Membresía</li>
+        <li>Registrar Pago</li>
+        <li>Registrar Asistencia</li>
+      </ul>
+    </div>
+    <div class="card" style="border-color:rgba(45,80,22,0.2);">
+      <div style="font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--accent2);margin-bottom:.75rem;">🔧 Administrador</div>
+      <ul class="sub-list">
+        <li>Iniciar Sesión</li>
+        <li>Generar Reportes</li>
+        <li>Administrar Planes</li>
+        <li>Gestionar Empleados</li>
+      </ul>
+      <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--card-border);">
+        <div style="font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);margin-bottom:.5rem;">Relaciones</div>
+        <p style="font-size:.8rem;color:var(--text-muted);">Registrar Pago <span class="badge badge-v">&lt;&lt;include&gt;&gt;</span> Generar Comprobante</p>
+        <p style="font-size:.8rem;color:var(--text-muted);margin-top:.35rem;">Registrar Asistencia <span class="badge badge-v">&lt;&lt;include&gt;&gt;</span> Verificar Membresía</p>
+        <p style="font-size:.8rem;color:var(--text-muted);margin-top:.35rem;">Asignar Membresía <span class="badge badge-g">&lt;&lt;extends&gt;&gt;</span> Renovar Membresía</p>
+      </div>
+    </div>
+  </div> <!-- Cerrando .cards -->
+  <div class="diagram-box">
+    <div class="diagram-title">Diagrama de Casos de Uso del Sistema</div>
+    <img src="img/casos_uso_sistema.png" alt="Diagrama de Casos de Uso del Sistema" class="diagram-img">
+  </div>
+
+  <div class="divider"></div>
+  <h3 style="font-size:1rem;font-weight:700;margin-bottom:.75rem;color:var(--accent);">3.2 Casos de Uso de Negocio (Notación RUP)</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Caso de Uso de Negocio</th><th>Actores Involucrados</th><th>Descripción</th></tr></thead>
+      <tbody>
+        <tr><td>Atender al Cliente</td><td>Cliente (externo), Recepcionista</td><td>Proceso completo de recepción y atención al socio</td></tr>
+        <tr><td>Gestionar Membresías y Pagos</td><td>Recepcionista, Cliente</td><td>Asignación, renovación y cobro de membresías</td></tr>
+        <tr><td>Controlar Acceso al Gimnasio</td><td>Recepcionista, Cliente</td><td>Verificación de membresía vigente para entrada</td></tr>
+        <tr><td>Gestionar Casilleros</td><td>Recepcionista, Cliente</td><td>Reserva, asignación y liberación de casilleros</td></tr>
+        <tr><td>Administrar Planes y Servicios</td><td>Administrador</td><td>Creación y modificación del catálogo de planes</td></tr>
+        <tr><td>Generar Reportes Gerenciales</td><td>Administrador</td><td>Reportes de ingresos, membresías y asistencia</td></tr>
+        <tr><td>Supervisar Personal</td><td>Administrador</td><td>Control de asistencia y desempeño de empleados</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="info"><strong>Objetivos de negocio:</strong> Incrementar la retención de clientes · Optimizar los procesos administrativos</div>
+  <div class="diagram-box">
+    <div class="diagram-title">Diagrama de Casos de Uso de Negocio (Notación RUP)</div>
+    <img src="img/casos_uso_negocio.png" alt="Diagrama de Casos de Uso de Negocio" class="diagram-img">
+  </div>
+
+  <div class="divider"></div>
+  <h3 style="font-size:1rem;font-weight:700;margin-bottom:.75rem;color:var(--accent);">3.3 Casos de Uso a Nivel Expandido (Formato Larman)</h3>
+  <div class="accordion">
+    <div class="acc-item">
+      <button class="acc-btn" onclick="toggleAcc(this)">CU-01 · Registrar Cliente <span class="acc-icon">+</span></button>
+      <div class="acc-body">
+        <div class="cu-box" style="padding:1rem;margin:0;">
+          <div class="cu-row"><span class="lbl">Actor:</span><span>Recepcionista (primario)</span></div>
+          <div class="cu-row"><span class="lbl">Propósito:</span><span>Registrar datos personales de un nuevo cliente</span></div>
+          <div class="cu-row"><span class="lbl">Precondición:</span><span>El recepcionista ha iniciado sesión</span></div>
+          <div class="cu-row"><span class="lbl">Postcondición:</span><span>Cliente registrado con estado "activo"</span></div>
+          <div style="margin-top:1rem;font-size:.8rem;font-weight:600;color:var(--text-muted);margin-bottom:.5rem;">CURSO NORMAL DE EVENTOS</div>
+          <div class="cu-step"><span class="step-n">1</span><span><span class="step-actor">Actor:</span> Selecciona "Nuevo Cliente" → <span class="step-sys">Sistema: Muestra formulario de registro</span></span></div>
+          <div class="cu-step"><span class="step-n">2</span><span><span class="step-actor">Actor:</span> Ingresa nombre, apellido, CI, teléfono, dirección → <span class="step-sys">Sistema: Valida campos obligatorios</span></span></div>
+          <div class="cu-step"><span class="step-n">3</span><span><span class="step-actor">Actor:</span> Presiona "Guardar" → <span class="step-sys">Sistema: Verifica que CI no esté duplicado</span></span></div>
+          <div class="cu-step"><span class="step-n">4</span><span><span class="step-sys">Sistema: Guarda cliente con estado "activo"</span></span></div>
+          <div class="cu-step"><span class="step-n">5</span><span><span class="step-sys">Sistema: Muestra "Cliente registrado exitosamente"</span></span></div>
+          <div style="margin-top:.75rem;font-size:.78rem;color:var(--accent3);">⚠ Alternos: 3a. CI duplicado → error; 2a. Campos incompletos → resalta faltantes</div>
+        </div>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" onclick="toggleAcc(this)">CU-04 · Asignar Membresía <span class="acc-icon">+</span></button>
+      <div class="acc-body">
+        <div class="cu-box" style="padding:1rem;margin:0;">
+          <div class="cu-row"><span class="lbl">Actor:</span><span>Recepcionista (primario)</span></div>
+          <div class="cu-row"><span class="lbl">Propósito:</span><span>Asignar un plan de membresía a un cliente registrado</span></div>
+          <div class="cu-row"><span class="lbl">Precondición:</span><span>Cliente registrado. Existen planes activos.</span></div>
+          <div class="cu-row"><span class="lbl">Postcondición:</span><span>Membresía asignada con estado "pendiente"</span></div>
+          <div style="margin-top:1rem;font-size:.8rem;font-weight:600;color:var(--text-muted);margin-bottom:.5rem;">CURSO NORMAL DE EVENTOS</div>
+          <div class="cu-step"><span class="step-n">1</span><span><span class="step-actor">Actor:</span> Busca al cliente por CI → <span class="step-sys">Sistema: Muestra datos y membresía actual</span></span></div>
+          <div class="cu-step"><span class="step-n">2</span><span><span class="step-actor">Actor:</span> Selecciona "Asignar Membresía" → <span class="step-sys">Sistema: Muestra planes disponibles</span></span></div>
+          <div class="cu-step"><span class="step-n">3</span><span><span class="step-actor">Actor:</span> Selecciona un plan → <span class="step-sys">Sistema: Calcula fecha_inicio y fecha_fin</span></span></div>
+          <div class="cu-step"><span class="step-n">4</span><span><span class="step-actor">Actor:</span> Confirma → <span class="step-sys">Sistema: Crea membresía con estado "pendiente"</span></span></div>
+          <div class="cu-step"><span class="step-n">5</span><span><span class="step-sys">Sistema: Pregunta "¿Registrar pago ahora?" → redirige a CU-07 si sí</span></span></div>
+          <div style="margin-top:.75rem;font-size:.78rem;color:var(--accent3);">⚠ Alternos: 1a. Cliente no encontrado → sugerir registrar; 2a. Sin planes activos → mensaje al administrador</div>
+        </div>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" onclick="toggleAcc(this)">CU-07 · Registrar Pago <span class="acc-icon">+</span></button>
+      <div class="acc-body">
+        <div class="cu-box" style="padding:1rem;margin:0;">
+          <div class="cu-row"><span class="lbl">Actor:</span><span>Recepcionista (primario)</span></div>
+          <div class="cu-row"><span class="lbl">Propósito:</span><span>Registrar el pago y generar comprobante</span></div>
+          <div class="cu-row"><span class="lbl">Precondición:</span><span>Cliente con membresía asignada</span></div>
+          <div class="cu-row"><span class="lbl">Postcondición:</span><span>Pago registrado. Membresía activada. Comprobante generado.</span></div>
+          <div style="margin-top:1rem;font-size:.8rem;font-weight:600;color:var(--text-muted);margin-bottom:.5rem;">CURSO NORMAL DE EVENTOS</div>
+          <div class="cu-step"><span class="step-n">1</span><span><span class="step-actor">Actor:</span> Busca cliente → <span class="step-sys">Sistema: Muestra datos y membresía</span></span></div>
+          <div class="cu-step"><span class="step-n">2</span><span><span class="step-actor">Actor:</span> Selecciona "Registrar Pago" → <span class="step-sys">Sistema: Muestra formulario con monto pre-calculado</span></span></div>
+          <div class="cu-step"><span class="step-n">3</span><span><span class="step-actor">Actor:</span> Confirma monto, tipo pago, concepto → <span class="step-sys">Sistema: Valida monto > 0</span></span></div>
+          <div class="cu-step"><span class="step-n">4</span><span><span class="step-actor">Actor:</span> Presiona "Registrar" → <span class="step-sys">Sistema: Guarda pago, activa membresía</span></span></div>
+          <div class="cu-step"><span class="step-n">5</span><span><span class="step-sys">Sistema: Genera comprobante &lt;&lt;include&gt;&gt;</span></span></div>
+          <div class="cu-step"><span class="step-n">6</span><span><span class="step-actor">Actor:</span> Imprime y entrega comprobante al cliente</span></div>
+          <div style="margin-top:.75rem;font-size:.78rem;color:var(--accent3);">⚠ Alternos: 3a. Monto inválido → error; 1a. Sin membresía → redirige a CU-04</div>
+        </div>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" onclick="toggleAcc(this)">CU-09 · Registrar Asistencia <span class="acc-icon">+</span></button>
+      <div class="acc-body">
+        <div class="cu-box" style="padding:1rem;margin:0;">
+          <div class="cu-row"><span class="lbl">Actor:</span><span>Recepcionista (primario)</span></div>
+          <div class="cu-row"><span class="lbl">Propósito:</span><span>Registrar la entrada verificando membresía vigente</span></div>
+          <div class="cu-row"><span class="lbl">Precondición:</span><span>Cliente registrado en el sistema</span></div>
+          <div class="cu-row"><span class="lbl">Postcondición:</span><span>Asistencia registrada con fecha y hora</span></div>
+          <div style="margin-top:1rem;font-size:.8rem;font-weight:600;color:var(--text-muted);margin-bottom:.5rem;">CURSO NORMAL DE EVENTOS</div>
+          <div class="cu-step"><span class="step-n">1</span><span><span class="step-actor">Actor:</span> Ingresa CI del cliente → <span class="step-sys">Sistema: Busca al cliente</span></span></div>
+          <div class="cu-step"><span class="step-n">2</span><span><span class="step-sys">Sistema: Verifica membresía &lt;&lt;include&gt;&gt;</span></span></div>
+          <div class="cu-step"><span class="step-n">3</span><span><span class="step-sys">Sistema: Membresía activa → registra entrada</span></span></div>
+          <div class="cu-step"><span class="step-n">4</span><span><span class="step-sys">Sistema: Muestra "Bienvenido [NOMBRE] — Plan: [PLAN] — Días restantes: [N]"</span></span></div>
+          <div style="margin-top:.75rem;font-size:.78rem;color:var(--accent3);">⚠ Alternos: 1a. CI no encontrado → "Cliente no registrado"; 2a. Membresía vencida → alerta y opción renovar</div>
+        </div>
+      </div>
+    </div>
+    <div class="acc-item">
+      <button class="acc-btn" onclick="toggleAcc(this)">CU-12 · Generar Reportes <span class="acc-icon">+</span></button>
+      <div class="acc-body">
+        <div class="cu-box" style="padding:1rem;margin:0;">
+          <div class="cu-row"><span class="lbl">Actor:</span><span>Administrador (primario)</span></div>
+          <div class="cu-row"><span class="lbl">Propósito:</span><span>Generar reportes gerenciales</span></div>
+          <div class="cu-row"><span class="lbl">Precondición:</span><span>Administrador autenticado. Datos existentes.</span></div>
+          <div class="cu-row"><span class="lbl">Postcondición:</span><span>Reporte generado, visualizable y exportable en PDF</span></div>
+          <div style="margin-top:1rem;font-size:.8rem;font-weight:600;color:var(--text-muted);margin-bottom:.5rem;">CURSO NORMAL DE EVENTOS</div>
+          <div class="cu-step"><span class="step-n">1</span><span><span class="step-actor">Actor:</span> Selecciona "Generar Reportes" → <span class="step-sys">Sistema: Muestra tipos (Ingresos, Membresías, Asistencia, Personal)</span></span></div>
+          <div class="cu-step"><span class="step-n">2</span><span><span class="step-actor">Actor:</span> Selecciona tipo → <span class="step-sys">Sistema: Muestra filtros de fecha</span></span></div>
+          <div class="cu-step"><span class="step-n">3</span><span><span class="step-actor">Actor:</span> Define filtros y presiona "Generar" → <span class="step-sys">Sistema: Consulta BD y procesa datos</span></span></div>
+          <div class="cu-step"><span class="step-n">4</span><span><span class="step-sys">Sistema: Muestra reporte con tablas y totales</span></span></div>
+          <div class="cu-step"><span class="step-n">5</span><span><span class="step-actor">Actor (opcional):</span> "Exportar PDF" → <span class="step-sys">Sistema: Genera archivo PDF</span></span></div>
+          <div style="margin-top:.75rem;font-size:.78rem;color:var(--accent3);">⚠ Alternos: 3a. Sin datos en el rango → mensaje informativo</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <h3 style="font-size:1rem;font-weight:700;margin-bottom:.75rem;color:var(--accent);">3.4 Diagrama de Clases</h3>
+  <div class="class-grid">
+    <div class="class-card">
+      <div class="class-hdr" style="background:rgba(108,99,255,.15);color:var(--accent);">📦 Cliente</div>
+      <div class="class-section"><div class="class-label">Atributos</div>
+        <div class="class-item attr">id_cliente: INT</div><div class="class-item attr">nombre: String</div>
+        <div class="class-item attr">apellido: String</div><div class="class-item attr">ci: String (UNIQUE)</div>
+        <div class="class-item attr">telefono: String</div><div class="class-item attr">estado: String</div>
+      </div>
+      <div class="class-section"><div class="class-label">Métodos</div>
+        <div class="class-item meth">registrar()</div><div class="class-item meth">buscar()</div>
+        <div class="class-item meth">actualizar()</div><div class="class-item meth">darDeBaja()</div>
+      </div>
+    </div>
+    <div class="class-card">
+      <div class="class-hdr" style="background:rgba(0,212,170,.12);color:var(--accent2);">👤 Empleado</div>
+      <div class="class-section"><div class="class-label">Atributos</div>
+        <div class="class-item attr">id_empleado: INT</div><div class="class-item attr">nombre: String</div>
+        <div class="class-item attr">ci: String (UNIQUE)</div><div class="class-item attr">rol: String</div>
+        <div class="class-item attr">fecha_contratacion: Date</div><div class="class-item attr">estado: String</div>
+      </div>
+      <div class="class-section"><div class="class-label">Métodos</div>
+        <div class="class-item meth">iniciarSesion()</div><div class="class-item meth">cerrarSesion()</div>
+        <div class="class-item meth">verificarCredenciales()</div>
+      </div>
+    </div>
+    <div class="class-card">
+      <div class="class-hdr" style="background:rgba(255,165,0,.1);color:#ffa500;">📋 Plan</div>
+      <div class="class-section"><div class="class-label">Atributos</div>
+        <div class="class-item attr">id_plan: INT</div><div class="class-item attr">nombre: String</div>
+        <div class="class-item attr">duracion_dias: INT</div><div class="class-item attr">precio: Decimal</div>
+        <div class="class-item attr">estado: String</div>
+      </div>
+      <div class="class-section"><div class="class-label">Métodos</div>
+        <div class="class-item meth">crear()</div><div class="class-item meth">modificar()</div>
+        <div class="class-item meth">listar()</div><div class="class-item meth">desactivar()</div>
+      </div>
+    </div>
+    <div class="class-card">
+      <div class="class-hdr" style="background:rgba(108,99,255,.15);color:var(--accent);">🎫 Membresía</div>
+      <div class="class-section"><div class="class-label">Atributos</div>
+        <div class="class-item attr">id_membresia: INT</div><div class="class-item attr">id_cliente: INT (FK)</div>
+        <div class="class-item attr">id_plan: INT (FK)</div><div class="class-item attr">fecha_inicio: Date</div>
+        <div class="class-item attr">fecha_fin: Date</div><div class="class-item attr">estado: String</div>
+      </div>
+      <div class="class-section"><div class="class-label">Métodos</div>
+        <div class="class-item meth">asignar()</div><div class="class-item meth">renovar()</div>
+        <div class="class-item meth">consultarEstado()</div><div class="class-item meth">estaActiva()</div>
+        <div class="class-item meth">diasRestantes()</div>
+      </div>
+    </div>
+    <div class="class-card">
+      <div class="class-hdr" style="background:rgba(255,101,132,.1);color:var(--accent3);">💳 Pago</div>
+      <div class="class-section"><div class="class-label">Atributos</div>
+        <div class="class-item attr">id_pago: INT</div><div class="class-item attr">id_cliente: INT (FK)</div>
+        <div class="class-item attr">id_membresia: INT (FK)</div><div class="class-item attr">monto: Decimal</div>
+        <div class="class-item attr">tipo_pago: String</div><div class="class-item attr">fecha_pago: DateTime</div>
+      </div>
+      <div class="class-section"><div class="class-label">Métodos</div>
+        <div class="class-item meth">registrar()</div><div class="class-item meth">generarComprobante()</div>
+        <div class="class-item meth">consultarHistorial()</div>
+      </div>
+    </div>
+    <div class="class-card">
+      <div class="class-hdr" style="background:rgba(0,212,170,.12);color:var(--accent2);">📊 Reporte</div>
+      <div class="class-section"><div class="class-label">Atributos</div>
+        <div class="class-item attr">tipo: String</div><div class="class-item attr">fecha_inicio: Date</div>
+        <div class="class-item attr">fecha_fin: Date</div>
+      </div>
+      <div class="class-section"><div class="class-label">Métodos</div>
+        <div class="class-item meth">generarReporteIngresos()</div><div class="class-item meth">generarReporteMembresias()</div>
+        <div class="class-item meth">generarReporteAsistencia()</div><div class="class-item meth">exportarPDF()</div>
+      </div>
+    </div>
+  </div>
+  <div class="info" style="margin-top:.5rem;">
+    <strong>Relaciones entre clases:</strong> Cliente(1)→(0..*) Membresía · Plan(1)→(0..*) Membresía · Cliente(1)→(0..*) Pago · Membresía(1)→(0..*) Pago · Empleado(1)→(0..*) Reporte
+  </div>
+  <div class="diagram-box">
+    <div class="diagram-title">Diagrama de Clases UML</div>
+    <img src="img/diagrama_clases.png" alt="Diagrama de Clases UML" class="diagram-img">
+  </div>
+
+  <div class="divider"></div>
+  <h3 style="font-size:1rem;font-weight:700;margin-bottom:.75rem;color:var(--accent);">3.5 Diagrama de Procesos (BPMN)</h3>
+  <p style="color:var(--text-muted);font-size:.875rem;margin-bottom:1rem;">Proceso de atención al cliente modelado con dos lanes: Recepcionista y Sistema.</p>
+  <div class="diagram-box">
+    <div class="diagram-title">Diagrama de Procesos BPMN</div>
+    <img src="img/diagrama_procesos_bpmn.png" alt="Diagrama de Procesos BPMN" class="diagram-img">
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════ VIDEO ═══════════════ -->
+<section id="video">
+<div class="container">
+  <div class="sec-title">Video <span>Explicativo</span></div>
+  <p class="sec-sub">Defensa del proyecto y demostración del Sistema de Gestión y Control del Gimnasio Chukuta.</p>
+  
+  <div class="video-container">
+    <div class="video-wrapper">
+      <iframe src="https://drive.google.com/file/d/1HaI1VqOJSnpg3QAxgC1TpYRCR943utVf/preview" allow="autoplay" allowfullscreen></iframe>
+    </div>
+    <div class="video-info">
+      <h4>Video de Presentación del Proyecto</h4>
+      <p>
+        En este video se presenta el desarrollo completo del proyecto, explicando la aplicación de los paradigmas de análisis estructurado y orientado a objetos, el diseño de la base de datos y la demostración de la interfaz del sistema para el Gimnasio Chukuta.
+      </p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════ CONTACTO ═══════════════ -->
+<section id="contacto">
+<div class="container">
+  <div class="sec-title">Equipo de <span>Proyecto</span></div>
+  <p class="sec-sub">Universidad Mayor de San Andrés · Facultad de Ciencias Puras y Naturales · Carrera de Informática</p>
+  <div class="contact-grid">
+    <div class="contact-card">
+      <div class="c-avatar">WH</div>
+      <h4>William Humiri Valencia</h4>
+      <p>C.I. 14291518</p>
+    </div>
+    <div class="contact-card">
+      <div class="c-avatar">AT</div>
+      <h4>Angel Ariel Tapia Huayta</h4>
+      <p>C.I. 10913681</p>
+    </div>
+    <div class="contact-card">
+      <div class="c-avatar">PN</div>
+      <h4>Pablo Humberto Nieva Montalvo</h4>
+      <p>C.I. 8306320</p>
+    </div>
+    <div class="contact-card">
+      <div class="c-avatar">RL</div>
+      <h4>Roberto Raul Laime Rojas</h4>
+      <p>C.I. 10001300</p>
+    </div>
+    <div class="contact-card">
+      <div class="c-avatar">LA</div>
+      <h4>Leandro Marcell Alanes Oña</h4>
+      <p>C.I. 12737305</p>
+    </div>
+  </div>
+  <div class="tutor-box">
+    <div style="font-size:2rem;margin-bottom:.75rem;">🎓</div>
+    <h3>M.Sc. Miguel Cotaña Mier</h3>
+    <p>Tutor del Proyecto · Materia: Análisis y Diseño de Sistemas</p>
+    <p style="margin-top:.5rem;color:var(--accent2);">Universidad Mayor de San Andrés — La Paz, Bolivia 2026</p>
+  </div>
+  <div class="divider"></div>
+  <div style="text-align:center;">
+    <div style="font-size:.8rem;color:var(--text-muted);">Sistema de Gestión y Control del Gimnasio Chukuta · UMSA 2026</div>
+    <div style="font-size:.75rem;color:rgba(148,163,184,.5);margin-top:.35rem;">Análisis y Diseño de Sistemas · Sprint 4 — Entrega Final</div>
+  </div>
+</div>
+</section>
+
+<!-- ═══════════════ LIGHTBOX MODAL ═══════════════ -->
+<div id="diagram-lightbox" class="lightbox" onclick="closeLightbox()">
+  <span class="lightbox-close" onclick="closeLightbox()">&times;</span>
+  <img class="lightbox-content" id="lightbox-img" onclick="event.stopPropagation()">
+  <div id="lightbox-caption"></div>
+</div>
+
+<script>
+// ── Hamburger / Mobile Nav ──
+var _navOpen = false;
+
+function toggleNav() {
+  _navOpen ? closeNav() : openNav();
+}
+
+function openNav() {
+  _navOpen = true;
+  document.getElementById('nav-links').classList.add('open');
+  document.getElementById('nav-hamburger').classList.add('open');
+  document.getElementById('nav-hamburger').setAttribute('aria-expanded', 'true');
+  document.getElementById('nav-overlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeNav() {
+  _navOpen = false;
+  document.getElementById('nav-links').classList.remove('open');
+  document.getElementById('nav-hamburger').classList.remove('open');
+  document.getElementById('nav-hamburger').setAttribute('aria-expanded', 'false');
+  document.getElementById('nav-overlay').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+// ── Mobile sub-menu toggle (Marco Teórico) ──
+function toggleSubMenu(btn) {
+  var isMobile = window.innerWidth <= 900;
+  if (!isMobile) return;
+  btn.classList.toggle('sub-open');
+  var dropdown = document.getElementById('dropdown-marco');
+  if (dropdown) dropdown.classList.toggle('open-sub');
+}
+
+// ── Desktop hover dropdown — keep desktop behaviour ──
+// (handled purely by CSS :hover on ≥900px, JS only needed for mobile)
+
+// ── Mostrar sección ──
+function showSection(id) {
+  document.querySelectorAll('section').forEach(function(s){ s.classList.remove('active'); });
+  document.querySelectorAll('.nav-links a, .nav-links button').forEach(function(a){ a.classList.remove('active'); });
+  var sec = document.getElementById(id);
+  if (sec) sec.classList.add('active');
+  var navEl = document.getElementById('nav-' + id);
+  if (navEl) navEl.classList.add('active');
+  window.scrollTo(0, 0);
+  // Close mobile menu only (desktop: no-op)
+  if (window.innerWidth <= 900) closeNav();
+}
+
+// ── Subsecciones Marco Teórico ──
+function showMT(id) {
+  document.querySelectorAll('.mt-content > div').forEach(function(d){ d.classList.remove('active'); });
+  document.querySelectorAll('.mt-sidebar li a').forEach(function(a){ a.classList.remove('active'); });
+  var c = document.getElementById('mt-c-' + id);
+  var l = document.getElementById('mt-' + id);
+  if (c) c.classList.add('active');
+  if (l) l.classList.add('active');
+  if (window.innerWidth <= 900) closeNav();
+}
+
+// ── Accordion ──
+function toggleAcc(btn) {
+  var body = btn.nextElementSibling;
+  var abierto = btn.classList.contains('open');
+  btn.classList.toggle('open', !abierto);
+  body.classList.toggle('open', !abierto);
+}
+
+// ── Close nav on resize to desktop ──
+window.addEventListener('resize', function() {
+  if (window.innerWidth > 900 && _navOpen) closeNav();
+});
+
+// ── Close nav on Escape key ──
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape' && _navOpen) closeNav();
+});
+
+// ── Lightbox Modal Logic ──
+var lightbox = document.getElementById('diagram-lightbox');
+var lightboxImg = document.getElementById('lightbox-img');
+var lightboxCaption = document.getElementById('lightbox-caption');
+
+(function() {
+  var imgs = document.querySelectorAll('.diagram-img');
+  for (var i = 0; i < imgs.length; i++) {
+    imgs[i].addEventListener('click', function() {
+      lightbox.style.display = 'block';
+      lightboxImg.src = this.src;
+      lightboxCaption.textContent = this.alt || 'Diagrama';
+    });
+  }
+})();
+
+function closeLightbox() {
+  lightbox.style.display = 'none';
+}
+
+// ── Close lightbox on Escape ──
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeLightbox();
+});
+</script>
+</body>
+</html>
